@@ -1,7 +1,7 @@
 # Encontros Esportivos
 Uma plataforma para criar se inscrever em jogos esportivos de forma simples.
 
-## 🚀 Tecnologias
+## Tecnologias
 Frontend  
 React
 
@@ -11,14 +11,14 @@ Node.js
 Banco de Dados  
 PostgreSQL
 
-## ⚙️ Funcionalidades
+## Funcionalidades
 - [ ] Cadastro e login de usuários  
 - [ ] Criação de partidas esportivas  
 - [ ] Inscrição em jogos  
 - [ ] Listagem de eventos disponíveis  
 - [ ] Sistema de avaliações  
 
-## 🛠️ Como rodar o projeto
+## Como rodar o projeto
 Por Docker ou configurando manualmente
 
 ### Docker
@@ -54,5 +54,5 @@ DATABASE_URL=postgres://user:password@localhost:5432/db_name
 JWT_SECRET=your_secret_key
 ```
 
-## 📄 Licença
+## Licença
 Este projeto está sob a licença MIT.
