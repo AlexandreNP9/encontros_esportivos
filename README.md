@@ -2,21 +2,21 @@
 Uma plataforma para criar se inscrever em jogos esportivos de forma simples.
 
 ## 🚀 Tecnologias
-Frontend
+Frontend  
 React
 
-Backend
+Backend  
 Node.js
 
-Banco de Dados
+Banco de Dados  
 PostgreSQL
 
 ## ⚙️ Funcionalidades
-[ ] Cadastro e login de usuários
-[ ] Criação de partidas esportivas
-[ ] Inscrição em jogos
-[ ] Listagem de eventos disponíveis
-[ ] Sistema de avaliações
+[  ] Cadastro e login de usuários
+[  ] Criação de partidas esportivas
+[  ] Inscrição em jogos
+[  ] Listagem de eventos disponíveis
+[  ] Sistema de avaliações
 
 ## 🛠️ Como rodar o projeto
 Por Docker ou configurando manualmente
