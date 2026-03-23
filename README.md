@@ -12,11 +12,11 @@ Banco de Dados
 PostgreSQL
 
 ## ⚙️ Funcionalidades
-[  ] Cadastro e login de usuários
-[  ] Criação de partidas esportivas
-[  ] Inscrição em jogos
-[  ] Listagem de eventos disponíveis
-[  ] Sistema de avaliações
+[ ] Cadastro e login de usuários  
+[ ] Criação de partidas esportivas  
+[ ] Inscrição em jogos  
+[ ] Listagem de eventos disponíveis  
+[ ] Sistema de avaliações  
 
 ## 🛠️ Como rodar o projeto
 Por Docker ou configurando manualmente
