@@ -1,4 +1,4 @@
-const pool = require('../config/db'); // puxa a conexão com o banco de dados.
+const usuarioModel = require('../models/usuarioModels');
 
 const criarUsuario = async(req, res) => { // função principal. O async avisa o Node que terá operações assíncronas . O req serve para tratar requisições.
     try{
@@ -10,19 +10,11 @@ const criarUsuario = async(req, res) => { // função principal. O async avisa o
             });
         }
 
-        const queryNova = `
-                INSERT INTO usuarios (nome, sobrenome, email, senha) 
-                VALUES ($1, $2, $3, $4) 
-                RETURNING id, nome, sobrenome, email, criado_em;
-        `; //o comando em SQL para fazer a inserção
-
-        const valores = [nome, sobrenome, email, senha]; // é dito os valores da query.
-
-        const resultado = await pool.query(queryNova, valores); // dispara o comando para o banco de dados. O await serve para esperar o bd salvar na tabela.
+        const novoUsuario = await usuarioModel.criarUsuario(nome, sobrenome, email, senha);
 
         return res.status(201).json({
             mensagem: "Usuário criado com sucesso",
-            usuario: resultado.rows[0]
+            usuario: novoUsuario
         });
     } catch (erro) {
         console.error("Erro ao criar usuário: ", erro);
