@@ -1,0 +1,16 @@
+# Dependências do Nod
+node_modules/
+
+# Variáveis de Ambiente
+.env
+
+# Logs de erro do NPM
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Pastas de cobertura de testes
+coverage/
+
+# Configurações do VS Code
+.vscode/
