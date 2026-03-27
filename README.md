@@ -1,5 +1,15 @@
 # Encontros Esportivos
-Uma plataforma para criar se inscrever em jogos esportivos de forma simples.
+Uma plataforma para criar e se inscrever em jogos de forma simples.
+
+## Documentação
+Análise de Requisitos: https://www.notion.so/An-lise-de-Requisitos-Encontros-Esportivos-330527bf0227802facf6ef990d6c7edd
+
+## Funcionalidades
+- [ ] Cadastro e login de usuários  
+- [ ] Criação de partidas esportivas  
+- [ ] Inscrição em jogos  
+- [ ] Listagem de eventos disponíveis  
+- [ ] Sistema de avaliações  
 
 ## Tecnologias
 Frontend  
@@ -10,13 +20,6 @@ Node.js
 
 Banco de Dados  
 PostgreSQL
-
-## Funcionalidades
-- [ ] Cadastro e login de usuários  
-- [ ] Criação de partidas esportivas  
-- [ ] Inscrição em jogos  
-- [ ] Listagem de eventos disponíveis  
-- [ ] Sistema de avaliações  
 
 ## Como rodar o projeto
 Por Docker ou configurando manualmente
@@ -55,4 +58,4 @@ JWT_SECRET=your_secret_key
 ```
 
 ## Licença
-Este projeto está sob a licença MIT.
+Este projeto está sob a licença CC0-1.0.
