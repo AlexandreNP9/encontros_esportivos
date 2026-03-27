@@ -34,4 +34,39 @@ const criarUsuario = async(req, res) => { // função principal. O async avisa o
     }
 };
 
-module.exports = { criarUsuario }; // exportar a função de um módulo para que outros arquivos possam usar.
+const buscarUsuarioPorID = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!Number.isInteger(Number(id)) || Number(id) <= 0 || isNaN(Number(id))){
+            return res.status(400).json({mensagem: "ID inválido. Deve ser um número inteiro positivo."});
+        }
+
+        const usuario = await usuarioModel.buscarPorID(id);
+
+        if (!usuario) {
+            return res.status(404).json({ mensagem: "Usuário não encontrado." });
+        }
+
+        return res.status(200).json({ usuario });
+    } catch (error) {
+        console.error("Erro ao buscar usuário: ", error);
+        return res.status(500).json({mensagem: "Erro interno do servidor."});
+    }
+};
+
+const listarUsuarios = async (req, res) => {
+    try {
+        const { nome, sobrenome}  = req.query;
+
+        const usuarios = await usuarioModel.listarUsuarios(nome, sobrenome);
+
+        return res.status(200).json({ usuarios });
+    } catch (error) {
+        console.error("Erro ao listar usuários: ", error);
+        return res.status(500).json({mensagem: "Erro interno do servidor"});
+    }
+    
+}
+
+module.exports = { criarUsuario, buscarUsuarioPorID, listarUsuarios }; // exportar a função de um módulo para que outros arquivos possam usar.
