@@ -120,6 +120,13 @@ const deletarEvento = async (req, res) => {
 const atualizarEvento = async (req, res) => {
     try {
         const { id } = req.params;
+
+        if (!Number.isInteger(Number(id)) || Number(id) <= 0 || isNaN(Number(id))) {
+            return res.status(400).json({
+                mensagem: "ID inválido. Deve ser um número inteiro positivo."
+            });
+        }
+        
         const dados = req.body;
 
         const eventoAtualizado = await eventoModel.atualizarEvento(id, dados);
