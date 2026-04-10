@@ -53,9 +53,40 @@ const deletarEvento = async (id) => {
     await pool.query(query, [id]);
 };
 
+const atualizarEvento = async (id, dados) => {
+    const campos = [];
+    const valores = [];
+
+    let index = 1;
+
+    for (let chave in dados) {
+        campos.push(`${chave} = $${index}`);
+        valores.push(dados[chave]);
+        index++;
+    }
+
+    if (campos.length === 0) {
+        return null;
+    }
+
+    const query = `
+        UPDATE eventos
+        SET ${campos.join(', ')}
+        WHERE id = $${index}
+        RETURNING *;
+    `;
+
+    valores.push(id);
+
+    const resultado = await pool.query(query, valores);
+
+    return resultado.rows[0];
+};
+
 module.exports = {
     criarEvento,
     buscarPorID,
     listarEventos,
-    deletarEvento
+    deletarEvento,
+    atualizarEvento
 };

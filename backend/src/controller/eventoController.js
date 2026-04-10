@@ -117,9 +117,32 @@ const deletarEvento = async (req, res) => {
     }
 };
 
+const atualizarEvento = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const dados = req.body;
+
+        const eventoAtualizado = await eventoModel.atualizarEvento(id, dados);
+
+        if (!eventoAtualizado) {
+            return res.status(404).json({ mensagem: "Evento não encontrado." });
+        }
+
+        return res.status(200).json({
+            mensagem: "Evento atualizado com sucesso",
+            evento: eventoAtualizado
+        });
+
+    } catch (error) {
+        console.error("Erro ao atualizar evento:", error);
+        return res.status(500).json({ mensagem: "Erro interno do servidor" });
+    }
+};
+
 module.exports = {
     criarEvento,
     buscarEventoPorID,
     listarEventos,
-    deletarEvento
+    deletarEvento,
+    atualizarEvento
 };
