@@ -206,3 +206,69 @@ describe('Testes da Rota DELETE /eventos/:id', () => {
         expect(response.body.mensagem).toBe("ID inválido. Deve ser um número inteiro positivo.");
     });
 });
+
+describe('Testes da Rota PATCH /eventos/:id', () => {
+    let eventoId;
+    let criadorId;
+
+    beforeAll(async () => {
+        const user = await pool.query(`
+            INSERT INTO usuarios (nome, sobrenome, email, senha)
+            VALUES ($1, $2, $3, $4)
+            RETURNING id;
+        `, ['Patch', 'Evento', `patch_${Math.random()}@email.com`, 'hash']);
+
+        criadorId = user.rows[0].id;
+
+        const evento = await pool.query(`
+            INSERT INTO eventos (titulo, localidade, esporte, qtde_pessoas, dat_hora, criador_id)
+            VALUES ($1, $2, $3, $4, NOW(), $5)
+            RETURNING id;
+        `, ['Teste Evento PATCH', 'Quadra C', 'Vôlei', 10, criadorId]);
+
+        eventoId = evento.rows[0].id;
+    });
+
+    afterAll(async () => {
+        await pool.query(`DELETE FROM eventos WHERE id = $1`, [eventoId]);
+        await pool.query(`DELETE FROM usuarios WHERE id = $1`, [criadorId]);
+    });
+
+    it('Cenário de Sucesso: Deve atualizar apenas um campo', async () => {
+        const response = await request(app)
+            .patch(`/eventos/${eventoId}`)
+            .send({
+                titulo: "Evento Atualizado PATCH"
+            });
+
+        expect(response.status).toBe(200);
+        expect(response.body).toHaveProperty('evento');
+        expect(response.body.evento.titulo).toBe("Evento Atualizado PATCH");
+
+        // Confirma no banco
+        const resultado = await pool.query(
+            'SELECT titulo FROM eventos WHERE id = $1',
+            [eventoId]
+        );
+
+        expect(resultado.rows[0].titulo).toBe("Evento Atualizado PATCH");
+    });
+
+    it('Cenário de Falha: Deve retornar 404 se não existir', async () => {
+        const response = await request(app)
+            .patch('/eventos/999999')
+            .send({ titulo: "Teste" });
+
+        expect(response.status).toBe(404);
+        expect(response.body.mensagem).toBe("Evento não encontrado.");
+    });
+
+    it('Cenário de Falha: Deve retornar 400 se ID inválido', async () => {
+        const response = await request(app)
+            .patch('/eventos/abc')
+            .send({ titulo: "Teste" });
+
+        expect(response.status).toBe(400);
+        expect(response.body.mensagem).toBe("ID inválido. Deve ser um número inteiro positivo.");
+    });
+});
