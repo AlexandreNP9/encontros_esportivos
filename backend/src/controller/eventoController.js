@@ -1,4 +1,4 @@
-const eventoModel = require('../models/eventoModel');
+const eventoModel = require('../models/eventoModels');
 
 const criarEvento = async (req, res) => {
     try {
