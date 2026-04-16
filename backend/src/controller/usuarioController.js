@@ -108,4 +108,24 @@ const atualizarUsuario = async (req, res) => {
     }
 }
 
-module.exports = { criarUsuario, buscarUsuarioPorID, listarUsuarios , atualizarUsuario}; // exportar a função de um módulo para que outros arquivos possam usar.
+const deletarUSuario = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!Number.isInteger(Number(id)) || Number(id) <= 0 || isNaN(Number(id))) {
+            return res.status(400).json({mensagem: "ID inválido. Deve ser um número inteiro positivo."});
+        }
+
+        const usuarioDeletado = await usuarioModel.deletarUsuario(id);
+        if (!usuarioDeletado) {
+            return res.status(404).json({mensagem: "Usuário não encontrado."});
+        }
+
+        return res.status(204).json({mensagem: "Usuário deletado com sucesso."});
+    } catch (error) {
+        console.error("Erro ao deletar usuário: ", error);
+        return res.status(500).json({mensagem: "Erro interno do servidor."});
+    }
+}
+
+module.exports = { criarUsuario, buscarUsuarioPorID, listarUsuarios , atualizarUsuario, deletarUSuario }; // exportar a função de um módulo para que outros arquivos possam usar.
