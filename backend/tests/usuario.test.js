@@ -2,6 +2,7 @@ const request = require('supertest');
 const app = require('../index');
 const pool = require('../src/config/db');
 const bcrypt = require('bcrypt');
+const expectCookies = require('supertest/lib/cookies');
 
 afterAll(async () => {
     await pool.end();
@@ -181,5 +182,104 @@ describe('Testes da Rota GET /usuarios', () => {
             expect(response.status).toBe(200);
             expect(response.body.usuarios).toEqual([]);
         });
+    });
+});
+
+describe('Testes da Rota PATH /usuarios/:id', () => {
+    let usuarioCriado;
+
+    beforeAll(async () => {
+        const resultado = await pool.query(`
+            INSERT INTO usuarios (nome, sobrenome, email, senha)
+            VALUES ($1, $2, $3, $4)
+            RETURNING id, nome, sobrenome, email, criado_em;
+        `, ['Patch', 'Teste', `patch_${Math.random()}@email.com`, 'hash']);
+
+        usuarioCriado = resultado.rows[0];
+    });
+
+    afterAll(async () => {
+       await pool.query("DELETE FROM usuarios WHERE id = $1", [usuarioCriado.id]); 
+    });
+
+    it('Cenáio de Sucesso: Deve retornar apenas o nome e retornar 200', async () => {
+       const response = await request(app)
+       .patch(`/usuarios/${usuarioCriado.id}`)
+       .send({ nome: "NomeAtualizado" });
+
+       expect(response.status).toBe(200);
+        expect(response.body).toHaveProperty('usuario');
+        expect(response.body.usuario.nome).toBe("NomeAtualizado");
+        expect(response.body.usuario).not.toHaveProperty('senha');
+
+        const resultado = await pool.query(
+                `SELECT nome FROM usuarios WHERE id = $1`,
+                [usuarioCriado.id]
+        );
+    });
+
+    it ('Cenário de Sucesso: Deve atualizar apenas o email e retornar 200', async () => {
+        const novoEmail = `atualizado_${Math.random()}@email.com`;
+
+        const response = await request(app)
+        .patch(`/usuarios/${usuarioCriado.id}`)
+        .send({ email: novoEmail });
+        
+        expect(response.status).toBe(200);
+        expect(response.body.usuario.email).toBe(novoEmail);
+    });
+
+    it ('Cenário de Falha: Deve retornar 404 se o usuário não existir', async () => {
+       const response = await request(app)
+       .patch('/usuarios/9999999')
+       .send({ nome: "Teste" });
+
+       expect(response.status).toBe(404);
+       expect(response.body.mensagem).toBe("Usuário não encontrado.");
+    });
+
+        it('Cenário de Falha: Deve retornar 400 se o ID for inválido', async () => {
+        const response = await request(app)
+            .patch('/usuarios/abc')
+            .send({ nome: "Teste" });
+
+        expect(response.status).toBe(400);
+        expect(response.body.mensagem).toBe("ID inválido. Deve ser um número inteiro positivo.");
+    });
+
+    it('Cenário de Falha: Deve retornar 400 se nenhum campo válido for enviado', async () => {
+        const response = await request(app)
+            .patch(`/usuarios/${usuarioCriado.id}`)
+            .send({});
+
+        expect(response.status).toBe(400);
+        expect(response.body.mensagem).toBe("Nenhum campo válido para atualizar.");
+    });
+
+    it('Cenário de Falha: Deve retornar 400 se o e-mail for inválido', async () => {
+        const response = await request(app)
+            .patch(`/usuarios/${usuarioCriado.id}`)
+            .send({ email: "email-invalido" });
+
+        expect(response.status).toBe(400);
+        expect(response.body.mensagem).toBe("Formato de e-mail inválido.");
+    });
+
+    it('Cenário de Falha: Deve retornar 409 se o e-mail já estiver cadastrado', async () => {
+        // cria um segundo usuário
+        const segundo = await pool.query(`
+            INSERT INTO usuarios (nome, sobrenome, email, senha)
+            VALUES ($1, $2, $3, $4)
+            RETURNING id, email;
+        `, ['Segundo', 'Usuario', `segundo_${Math.random()}@email.com`, 'hash']);
+
+        const response = await request(app)
+            .patch(`/usuarios/${usuarioCriado.id}`)
+            .send({ email: segundo.rows[0].email });
+
+        expect(response.status).toBe(409);
+        expect(response.body.mensagem).toBe("E-mail já cadastrado.");
+
+        await pool.query('DELETE FROM usuarios WHERE id = $1', [segundo.rows[0].id]);
     });
 });

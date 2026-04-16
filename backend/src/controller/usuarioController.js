@@ -69,4 +69,43 @@ const listarUsuarios = async (req, res) => {
     
 }
 
-module.exports = { criarUsuario, buscarUsuarioPorID, listarUsuarios }; // exportar a função de um módulo para que outros arquivos possam usar.
+const atualizarUsuario = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const dados = req.body;
+        
+        if (!Number.isInteger(Number(id)) || Number(id) <= 0 || isNaN(Number(id))){
+            return res.status(400).json({mensagem: "ID inválido. Deve ser um número inteiro positivo."});
+        }
+
+        if (dados.email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(dados.email)) {
+                return res.status(400).json({ mensagem: "Formato de e-mail inválido." });
+            }
+        }
+        const camposPermitidos = ['nome', 'sobrenome', 'email'];
+        const temCampoValido = camposPermitidos.some(campo => campo in dados);
+        if (!temCampoValido) {
+            return res.status(400).json({mensagem: "Nenhum campo válido para atualizar."});
+        }
+
+        const usuarioAtualizado = await usuarioModel.atualizarUsuario(id, dados);
+        if (!usuarioAtualizado) {
+            return res.status(404).json({ mensagem: "Usuário não encontrado." });
+        }
+
+        return res.status(200).json({
+            mensagem: "Usuário atualizado com sucesso.",
+            usuario: usuarioAtualizado
+        });
+    } catch (error) {
+        if (error.code === '23505') {
+            return res.status(409).json({ mensagem: "E-mail já cadastrado." });
+        }
+        console.error("Erro ao atualizar usuário: ", error);
+        return res.status(500).json({ mensagem: "Erro interno do servidor." });
+    }
+}
+
+module.exports = { criarUsuario, buscarUsuarioPorID, listarUsuarios , atualizarUsuario}; // exportar a função de um módulo para que outros arquivos possam usar.
