@@ -6,5 +6,6 @@ router.post('/', usuarioController.criarUsuario); // diz que irá chegar um mét
 router.get('/', usuarioController.listarUsuarios);
 router.get('/:id', usuarioController.buscarUsuarioPorID);
 router.patch('/:id', usuarioController.atualizarUsuario);
+router.delete('/:id', usuarioController.deletarUSuario);
 
 module.exports = router; // em módulo para que seja possível a importação no arquivo principal do servidor.

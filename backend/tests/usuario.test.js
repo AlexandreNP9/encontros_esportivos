@@ -283,3 +283,66 @@ describe('Testes da Rota PATH /usuarios/:id', () => {
         await pool.query('DELETE FROM usuarios WHERE id = $1', [segundo.rows[0].id]);
     });
 });
+
+describe('Testes da Rota DELETE /usuarios/:id', () => {
+    let usuarioCriado;
+
+    beforeAll(async () => {
+        const resultado = await pool.query(`
+            INSERT INTO usuarios (nome, sobrenome, email, senha)
+            VALUES ($1, $2, $3, $4)
+            RETURNING id;
+        `, ['Delete', 'Teste', `delete_${Math.random()}@email.com`, 'hash']);
+
+        usuarioCriado = resultado.rows[0];
+    });
+
+    afterAll(async () => {
+        await pool.query('DELETE FROM usuarios WHERE id = $1', [usuarioCriado.id]);
+    });
+
+    it('Cenário de Sucesso: Deve marcar deletado_em e retornar 204', async () => {
+        const response = await request(app)
+            .delete(`/usuarios/${usuarioCriado.id}`);
+
+        expect(response.status).toBe(204);
+
+        const resultado = await pool.query(
+            'SELECT deletado_em FROM usuarios WHERE id = $1',
+            [usuarioCriado.id]
+        );
+        expect(resultado.rows[0].deletado_em).not.toBeNull();
+    });
+
+    it('Cenário de Falha: Deve retornar 404 se o usuário já estiver deletado', async () => {
+        const response = await request(app)
+            .delete(`/usuarios/${usuarioCriado.id}`);
+
+        expect(response.status).toBe(404);
+        expect(response.body.mensagem).toBe("Usuário não encontrado.");
+    });
+
+    it('Cenário de Falha: Deve retornar 404 se o ID não existir', async () => {
+        const response = await request(app)
+            .delete('/usuarios/999999');
+
+        expect(response.status).toBe(404);
+        expect(response.body.mensagem).toBe("Usuário não encontrado.");
+    });
+
+    it('Cenário de Falha: Deve retornar 400 se o ID for inválido', async () => {
+        const response = await request(app)
+            .delete('/usuarios/abc');
+
+        expect(response.status).toBe(400);
+        expect(response.body.mensagem).toBe("ID inválido. Deve ser um número inteiro positivo.");
+    });
+
+    it('Cenário de Sucesso: Usuário deletado não deve aparecer no GET /usuarios', async () => {
+        const response = await request(app).get('/usuarios');
+
+        expect(response.status).toBe(200);
+        const ids = response.body.usuarios.map(u => u.id);
+        expect(ids).not.toContain(usuarioCriado.id);
+    });
+});

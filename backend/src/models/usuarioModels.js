@@ -78,4 +78,15 @@ const atualizarUsuario = async (id ,dados) => {
     return resultado.rows[0];
 }
 
-module.exports = { criarUsuario, buscarPorID, listarUsuarios, atualizarUsuario }; 
+const deletarUsuario = async (id) => {
+    const query = `
+        UPDATE usuarios
+        SET deletado_em = NOW()
+        WHERE id = $1 AND deletado_em IS NULL
+        RETURNING id;
+    `;
+    const resultado = await pool.query(query, [id]);
+    return resultado.rows[0];
+}
+
+module.exports = { criarUsuario, buscarPorID, listarUsuarios, atualizarUsuario, deletarUsuario }; 
