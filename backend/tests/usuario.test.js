@@ -5,7 +5,13 @@ const bcrypt = require('bcrypt');
 const expectCookies = require('supertest/lib/cookies');
 
 afterAll(async () => {
-    await pool.end();
+    try {
+        await pool.query('TRUNCATE TABLE usuarios RESTART IDENTITY CASCADE');
+    } catch (error) {
+        console.error("Erro ao limpar banco:", error);
+    } finally {
+        await pool.end(); 
+    }
 });
 
 describe('Testes da Rota POST /usuarios', () => {
