@@ -2,15 +2,8 @@
 Uma plataforma para criar e se inscrever em jogos de forma simples.
 
 ## Documentação
-Histórias de Usuário: https://www.notion.so/Hist-rias-de-Usu-rio-33e527bf0227804fbc10dd77cb72eab5?source=copy_link  
-Análise de Requisitos: https://www.notion.so/An-lise-de-Requisitos-Encontros-Esportivos-330527bf0227802facf6ef990d6c7edd
-
-## Funcionalidades
-- [ ] Cadastro e login de usuários  
-- [ ] Criação de partidas esportivas  
-- [ ] Inscrição em jogos  
-- [ ] Listagem de eventos disponíveis  
-- [ ] Sistema de avaliações  
+Descrição do projeto: https://www.notion.so/Descri-o-de-Projeto-330527bf0227802facf6ef990d6c7edd?pvs=25  
+Histórias de Usuário: https://www.notion.so/Hist-rias-de-Usu-rio-e-detalhamento-33e527bf0227804fbc10dd77cb72eab5  
 
 ## Tecnologias
 Frontend  
