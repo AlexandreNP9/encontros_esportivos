@@ -1,0 +1,181 @@
+@font-face {
+  font-family: 'DIN Pro Condensed';
+  src: url('./assets/DINPro-CondensedBlackItalic.woff2') format('woff2'), /* ajuste o nome do arquivo */
+       url('./assets/DINPro-CondensedBlackItalic.woff') format('woff');
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap; /* evita flash de texto sem fonte */
+}
+
+
+
+.split-screen {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.split-section.left .bg-image {
+  object-position:  center 15%;
+  transform: translateX(-20%);   /* ← ajuste esse número se quiser subir/descer Neymar */
+}
+
+.split-section.right .bg-image {
+  object-position:  center 30%;
+  transform: translateX(20%);   /* ← ajuste esse número se quiser subir/descer Ancelotti */
+}
+
+.split-section {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.5s ease;
+}
+
+.split-section.left {
+  z-index: 1;
+  clip-path: polygon(0 0, 53% 0, 47% 100%, 0 100%);
+  isolation: isolate;
+}
+
+.split-section.right {
+  z-index: 2;
+  clip-path: polygon(53% 0, 100% 0, 100% 100%, 47% 100%);
+  isolation: isolate;
+}
+
+.split-section.left .content {
+  text-align: left;
+  padding-left: 12%;
+  margin-bottom: 80px;
+}
+
+.split-section.right .content {
+  text-align: right;
+  padding-right: 12%;
+  margin-bottom: 80px;
+}
+
+.bg-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: all 0.6s ease;
+  z-index: 1;
+}
+
+/* Efeito de brilho no lado hovered */
+.split-section.right.hovered .bg-image {
+  filter: brightness(1.25) saturate(1.2);
+  transform: translateX(20%) scale(1.08);
+}
+.split-screen.right-hovered .bar-right {
+  filter: brightness(1.35);
+}
+
+.split-screen.right-hovered .bar-left {
+  filter: brightness(0.45);
+}
+.split-section.left.hovered .bg-image {
+  filter: brightness(1.25) saturate(1.2);
+  transform: translateX(-20%) scale(1.08);
+}
+.split-screen.left-hovered .bar-left {
+  filter: brightness(1.35);
+}
+.split-screen.left-hovered .bar-right {
+  filter: brightness(0.45);
+}
+
+/* Escurece o outro lado */
+.split-section.dimmed .bg-image {
+  filter: brightness(0.45);
+}
+
+/* Overlay escuro */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 90px;
+  transition: background 0.6s ease;
+}
+
+/* Overlay mais claro no hovered */
+.split-section.hovered .overlay {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+/* Overlay mais escuro no lado dimmed */
+.split-section.dimmed .overlay {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.bottom-bar {
+  position: absolute;
+  bottom: 80px;
+  left: 0;
+  width: 100%;
+  height: 90px;                  /* altura da faixa */
+  display: flex;
+  z-index: 10;                   /* fica por cima de tudo */
+  box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.4);
+}
+
+.bar-left {
+  flex: 1;
+  background: #fff;
+  color: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transform: translateX(-25%) scale(1.08);
+  transition: filter 0.6s ease;
+}
+
+.bar-right {
+  flex: 1;
+  background: #111;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transform: translateX(20%) scale(1.08);
+  transition: filter 0.6s ease;
+}
+
+.cta {
+  font-size: 1.5rem;
+  padding: 16px 50px;
+  border: 3px solid #fff;
+  border-radius: 50px;
+  display: inline-block;
+  transition: all 0.3s ease;
+  font-weight: 600;
+}
+
+.split-section:hover .cta {
+  background-color: #fff;
+  color: #222;
+  transform: translateY(-4px);
+}
