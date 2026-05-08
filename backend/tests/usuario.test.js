@@ -2,23 +2,16 @@ const request = require('supertest');
 const app = require('../index');
 const pool = require('../src/config/db');
 const bcrypt = require('bcrypt');
-const expectCookies = require('supertest/lib/cookies');
+
+const UUID_INVALIDO = 'id-invalido';
+const UUID_INEXISTENTE = '00000000-0000-0000-0000-000000000000';
 
 afterAll(async () => {
-    try {
-        await pool.query('TRUNCATE TABLE usuarios RESTART IDENTITY CASCADE');
-    } catch (error) {
-        console.error("Erro ao limpar banco:", error);
-    } finally {
-        await pool.end(); 
-    }
+    await pool.query('TRUNCATE TABLE usuarios RESTART IDENTITY CASCADE');
+    await pool.end();
 });
 
 describe('Testes da Rota POST /usuarios', () => {
-    afterAll(async () => {
-        await pool.query("DELETE FROM usuarios WHERE email LIKE 'teste_%@email.com' OR email LIKE 'duplicado_%@email.com'");
-    });
-
     it('Cenário de Falha: Deve retornar 400 se estiver faltando campos obrigatórios', async () => {
         const response = await request(app)
             .post('/usuarios')
@@ -79,6 +72,11 @@ describe('Testes da Rota POST /usuarios', () => {
         expect(response.body.mensagem).toBe("Usuário criado com sucesso");
         expect(response.body.usuario).not.toHaveProperty('senha');
 
+        // valida que o ID retornado é um UUID válido
+        expect(response.body.usuario.id).toMatch(
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+        );
+
         const resultado = await pool.query(
             'SELECT senha FROM usuarios WHERE email = $1',
             [emailDinamico]
@@ -105,10 +103,6 @@ describe('Testes da Rota GET /usuarios', () => {
         usuarioCriado = resultado.rows[0];
     });
 
-    afterAll(async () => {
-        await pool.query("DELETE FROM usuarios WHERE email = 'doris_get@email.com'");
-    });
-
     describe('GET /usuarios/:id', () => {
         it('Cenário de Sucesso: Deve retornar 200 e os dados do usuário pelo seu ID', async () => {
             const response = await request(app).get(`/usuarios/${usuarioCriado.id}`);
@@ -120,22 +114,22 @@ describe('Testes da Rota GET /usuarios', () => {
         });
 
         it('Cenário de Falha: Deve retornar 404 se o ID não existir', async () => {
-            const response = await request(app).get('/usuarios/999999')
+            const response = await request(app).get(`/usuarios/${UUID_INEXISTENTE}`);
 
             expect(response.status).toBe(404);
             expect(response.body.mensagem).toBe("Usuário não encontrado.");
         });
 
         it('Cenário de Falha: Deve retornar 400 se o ID for inválido', async () => {
-            const response = await request(app).get('/usuarios/abc');
+            const response = await request(app).get(`/usuarios/${UUID_INVALIDO}`);
 
             expect(response.status).toBe(400);
-            expect(response.body.mensagem).toBe("ID inválido. Deve ser um número inteiro positivo.");
+            expect(response.body.mensagem).toBe("ID inválido.");
         });
 
         it('Cenário de Falha: Deve retornar 404 se o usuário estiver deletado', async () => {
             const emailDeletado = `deletado_${Math.random()}@email.com`;
-            
+
             const resultado = await pool.query(`
                 INSERT INTO usuarios (nome, sobrenome, email, senha, deletado_em)
                 VALUES ($1, $2, $3, $4, NOW())
@@ -148,8 +142,6 @@ describe('Testes da Rota GET /usuarios', () => {
 
             expect(response.status).toBe(404);
             expect(response.body.mensagem).toBe("Usuário não encontrado.");
-
-            await pool.query("DELETE FROM usuarios WHERE email = $1", [emailDeletado]);
         });
     });
 
@@ -191,7 +183,7 @@ describe('Testes da Rota GET /usuarios', () => {
     });
 });
 
-describe('Testes da Rota PATH /usuarios/:id', () => {
+describe('Testes da Rota PATCH /usuarios/:id', () => {
     let usuarioCriado;
 
     beforeAll(async () => {
@@ -204,53 +196,50 @@ describe('Testes da Rota PATH /usuarios/:id', () => {
         usuarioCriado = resultado.rows[0];
     });
 
-    afterAll(async () => {
-       await pool.query("DELETE FROM usuarios WHERE id = $1", [usuarioCriado.id]); 
-    });
+    it('Cenário de Sucesso: Deve atualizar apenas o nome e retornar 200', async () => {
+        const response = await request(app)
+            .patch(`/usuarios/${usuarioCriado.id}`)
+            .send({ nome: "NomeAtualizado" });
 
-    it('Cenáio de Sucesso: Deve retornar apenas o nome e retornar 200', async () => {
-       const response = await request(app)
-       .patch(`/usuarios/${usuarioCriado.id}`)
-       .send({ nome: "NomeAtualizado" });
-
-       expect(response.status).toBe(200);
+        expect(response.status).toBe(200);
         expect(response.body).toHaveProperty('usuario');
         expect(response.body.usuario.nome).toBe("NomeAtualizado");
         expect(response.body.usuario).not.toHaveProperty('senha');
 
         const resultado = await pool.query(
-                `SELECT nome FROM usuarios WHERE id = $1`,
-                [usuarioCriado.id]
+            'SELECT nome FROM usuarios WHERE id = $1',
+            [usuarioCriado.id]
         );
+        expect(resultado.rows[0].nome).toBe("NomeAtualizado");
     });
 
-    it ('Cenário de Sucesso: Deve atualizar apenas o email e retornar 200', async () => {
+    it('Cenário de Sucesso: Deve atualizar apenas o email e retornar 200', async () => {
         const novoEmail = `atualizado_${Math.random()}@email.com`;
 
         const response = await request(app)
-        .patch(`/usuarios/${usuarioCriado.id}`)
-        .send({ email: novoEmail });
-        
+            .patch(`/usuarios/${usuarioCriado.id}`)
+            .send({ email: novoEmail });
+
         expect(response.status).toBe(200);
         expect(response.body.usuario.email).toBe(novoEmail);
     });
 
-    it ('Cenário de Falha: Deve retornar 404 se o usuário não existir', async () => {
-       const response = await request(app)
-       .patch('/usuarios/9999999')
-       .send({ nome: "Teste" });
+    it('Cenário de Falha: Deve retornar 404 se o usuário não existir', async () => {
+        const response = await request(app)
+            .patch(`/usuarios/${UUID_INEXISTENTE}`)
+            .send({ nome: "Teste" });
 
-       expect(response.status).toBe(404);
-       expect(response.body.mensagem).toBe("Usuário não encontrado.");
+        expect(response.status).toBe(404);
+        expect(response.body.mensagem).toBe("Usuário não encontrado.");
     });
 
-        it('Cenário de Falha: Deve retornar 400 se o ID for inválido', async () => {
+    it('Cenário de Falha: Deve retornar 400 se o ID for inválido', async () => {
         const response = await request(app)
-            .patch('/usuarios/abc')
+            .patch(`/usuarios/${UUID_INVALIDO}`)
             .send({ nome: "Teste" });
 
         expect(response.status).toBe(400);
-        expect(response.body.mensagem).toBe("ID inválido. Deve ser um número inteiro positivo.");
+        expect(response.body.mensagem).toBe("ID inválido.");
     });
 
     it('Cenário de Falha: Deve retornar 400 se nenhum campo válido for enviado', async () => {
@@ -272,7 +261,6 @@ describe('Testes da Rota PATH /usuarios/:id', () => {
     });
 
     it('Cenário de Falha: Deve retornar 409 se o e-mail já estiver cadastrado', async () => {
-        // cria um segundo usuário
         const segundo = await pool.query(`
             INSERT INTO usuarios (nome, sobrenome, email, senha)
             VALUES ($1, $2, $3, $4)
@@ -285,8 +273,6 @@ describe('Testes da Rota PATH /usuarios/:id', () => {
 
         expect(response.status).toBe(409);
         expect(response.body.mensagem).toBe("E-mail já cadastrado.");
-
-        await pool.query('DELETE FROM usuarios WHERE id = $1', [segundo.rows[0].id]);
     });
 });
 
@@ -301,10 +287,6 @@ describe('Testes da Rota DELETE /usuarios/:id', () => {
         `, ['Delete', 'Teste', `delete_${Math.random()}@email.com`, 'hash']);
 
         usuarioCriado = resultado.rows[0];
-    });
-
-    afterAll(async () => {
-        await pool.query('DELETE FROM usuarios WHERE id = $1', [usuarioCriado.id]);
     });
 
     it('Cenário de Sucesso: Deve marcar deletado_em e retornar 204', async () => {
@@ -330,7 +312,7 @@ describe('Testes da Rota DELETE /usuarios/:id', () => {
 
     it('Cenário de Falha: Deve retornar 404 se o ID não existir', async () => {
         const response = await request(app)
-            .delete('/usuarios/999999');
+            .delete(`/usuarios/${UUID_INEXISTENTE}`);
 
         expect(response.status).toBe(404);
         expect(response.body.mensagem).toBe("Usuário não encontrado.");
@@ -338,10 +320,10 @@ describe('Testes da Rota DELETE /usuarios/:id', () => {
 
     it('Cenário de Falha: Deve retornar 400 se o ID for inválido', async () => {
         const response = await request(app)
-            .delete('/usuarios/abc');
+            .delete(`/usuarios/${UUID_INVALIDO}`);
 
         expect(response.status).toBe(400);
-        expect(response.body.mensagem).toBe("ID inválido. Deve ser um número inteiro positivo.");
+        expect(response.body.mensagem).toBe("ID inválido.");
     });
 
     it('Cenário de Sucesso: Usuário deletado não deve aparecer no GET /usuarios', async () => {
