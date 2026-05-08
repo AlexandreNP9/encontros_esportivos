@@ -30,7 +30,7 @@ const Login = () => {
 
   return (
     <>
-      {/* ==================== LOGIN (não mudou nada) ==================== */}
+
       <div className="container">
         <form onSubmit={handleLogin}>
           <h1>Seja Bem-vindo</h1>
@@ -84,7 +84,7 @@ const Login = () => {
         </form>
       </div>
 
-      {/* ==================== MODAL DE CADASTRO (atualizado) ==================== */}
+
       {showRegister && (
         <div
           className={`modal-overlay ${showRegister ? "show" : ""}`}

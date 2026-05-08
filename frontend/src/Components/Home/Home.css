@@ -4,12 +4,13 @@
        url('./assets/DINPro-CondensedBlackItalic.woff') format('woff');
   font-weight: 900;
   font-style: italic;
-  font-display: swap; /* evita flash de texto sem fonte */
+  font-display: swap; 
 }
 
 
 
 .split-screen {
+  position: relative;
   display: flex;
   width: 100vw;
   height: 100vh;
@@ -18,12 +19,12 @@
 
 .split-section.left .bg-image {
   object-position:  center 15%;
-  transform: translateX(-20%);   /* ← ajuste esse número se quiser subir/descer Neymar */
+  transform: translateX(-20%); 
 }
 
 .split-section.right .bg-image {
   object-position:  center 30%;
-  transform: translateX(20%);   /* ← ajuste esse número se quiser subir/descer Ancelotti */
+  transform: translateX(20%);  
 }
 
 .split-section {
@@ -72,7 +73,7 @@
   z-index: 1;
 }
 
-/* Efeito de brilho no lado hovered */
+
 .split-section.right.hovered .bg-image {
   filter: brightness(1.25) saturate(1.2);
   transform: translateX(20%) scale(1.08);
@@ -95,12 +96,12 @@
   filter: brightness(0.45);
 }
 
-/* Escurece o outro lado */
+
 .split-section.dimmed .bg-image {
   filter: brightness(0.45);
 }
 
-/* Overlay escuro */
+
 .overlay {
   position: absolute;
   inset: 0;
@@ -113,44 +114,47 @@
   transition: background 0.6s ease;
 }
 
-/* Overlay mais claro no hovered */
+
 .split-section.hovered .overlay {
   background: rgba(0, 0, 0, 0.2);
 }
 
-/* Overlay mais escuro no lado dimmed */
+
 .split-section.dimmed .overlay {
   background: rgba(0, 0, 0, 0.75);
 }
 
 .bottom-bar {
   position: absolute;
-  bottom: 80px;
+  bottom: 80px;                    
   left: 0;
   width: 100%;
-  height: 90px;                  /* altura da faixa */
+  height: 90px;
   display: flex;
-  z-index: 10;                   /* fica por cima de tudo */
-  box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.4);
+  z-index: 20;                  
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
 }
 
 .bar-left {
-  flex: 1;
+  width: 47% !important;           
+  flex: none !important;
   background: #fff;
-  color: #000;
+  color: #111;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 2.2rem;
   font-weight: 900;
-  letter-spacing: 2px;
+  letter-spacing: 3px;
   text-transform: uppercase;
-  transform: translateX(-25%) scale(1.08);
   transition: filter 0.6s ease;
+  clip-path: polygon(0 0, 53% 0, 47% 100%, 0 100%);
 }
 
 .bar-right {
-  flex: 1;
+  width: 53% !important;           
+  flex: none !important;
   background: #111;
   color: #fff;
   display: flex;
@@ -158,10 +162,10 @@
   justify-content: center;
   font-size: 2.2rem;
   font-weight: 900;
-  letter-spacing: 2px;
+  letter-spacing: 3px;
   text-transform: uppercase;
-  transform: translateX(20%) scale(1.08);
   transition: filter 0.6s ease;
+  clip-path: polygon(53% 0, 100% 0, 100% 100%, 47% 100%);
 }
 
 .cta {
@@ -179,3 +183,88 @@
   color: #222;
   transform: translateY(-4px);
 }
+
+.side-menu {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  padding: 80px 40px 40px;
+  color: #fff;
+}
+
+.side-menu.left-menu {
+  left: 0;
+  border-right: none;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.side-menu.right-menu {
+  right: 0;
+  border-left: none;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.side-menu h2 {
+  font-size: 2.2rem;
+  margin-bottom: 40px;
+  text-align: center;
+  font-family: 'DIN Pro Condensed', sans-serif;
+  font-style: italic;
+}
+
+.side-menu ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.side-menu li {
+  padding: 18px 0;
+  font-size: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.side-menu li:hover {
+  padding-left: 15px;
+  color: #ffd700;
+}
+
+.side-menu li:last-child {
+  border-bottom: none;
+}
+
+.menu-close {
+  position: absolute;
+  top: 30px;
+  right: 30px;
+  background: none;
+  border: none;
+  font-size: 2rem;
+  color: #fff;
+  cursor: pointer;
+}
+
+
+
+.selection-active .split-section {
+  cursor: default;
+}
+
+
+.split-screen.left-hovered .bar-left   { filter: brightness(1.35); }
+.split-screen.left-hovered .bar-right  { filter: brightness(0.45); }
+
+.split-screen.right-hovered .bar-right { filter: brightness(1.35); }
+.split-screen.right-hovered .bar-left  { filter: brightness(0.45); }
+
+
+.split-screen.left-selected .bar-right  { filter: brightness(0.35); }
+.split-screen.right-selected .bar-left  { filter: brightness(0.35); }
