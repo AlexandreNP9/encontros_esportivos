@@ -51,13 +51,13 @@ const options = {
                 Evento: {
                     type: 'object',
                     properties: {
-                        id: { type: 'integer', example: 1 },
+                        id: { type: 'string', format: 'uuid', example: 'a3f8c2d1-4b5e-7f9a-b3c2-d1e2f3a4b5c6' },
                         titulo: { type: 'string', example: 'Pelada de Domingo' },
                         localidade: { type: 'string', example: 'Quadra Central' },
                         esporte: { type: 'string', example: 'Futebol' },
                         qtde_pessoas: { type: 'integer', example: 10 },
                         dat_hora: { type: 'string', format: 'date-time' },
-                        criador_id: { type: 'integer', example: 1 },
+                        criador_id: { type: 'string', format: 'uuid', example: 'a3f8c2d1-4b5e-7f9a-b3c2-d1e2f3a4b5c6' },
                         criado_em: { type: 'string', format: 'date-time' },
                     },
                 },
@@ -70,7 +70,7 @@ const options = {
                         esporte: { type: 'string', example: 'Futebol' },
                         qtde_pessoas: { type: 'integer', example: 10 },
                         dat_hora: { type: 'string', format: 'date-time', example: '2026-12-31T10:00:00' },
-                        criador_id: { type: 'integer', example: 1 },
+                        criador_id: { type: 'string', format: 'uuid', example: 'a3f8c2d1-4b5e-7f9a-b3c2-d1e2f3a4b5c6' },
                     },
                 },
                 Erro400: {

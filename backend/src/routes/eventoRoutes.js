@@ -91,7 +91,8 @@ router.get('/', eventoController.listarEventos);
  *         name: id
  *         required: true
  *         schema:
- *           type: integer
+ *           type: string
+ *           format: uuid    
  *         description: ID do evento
  *     responses:
  *       200:

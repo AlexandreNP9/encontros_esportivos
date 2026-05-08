@@ -21,6 +21,7 @@ CREATE TABLE eventos (
     dat_hora TIMESTAMP NOT NULL,
     criador_id UUID NOT NULL,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        deletado_em TIMESTAMP DEFAULT NULL,
     FOREIGN KEY (criador_id) REFERENCES usuarios(id) ON DELETE CASCADE
 );
 
