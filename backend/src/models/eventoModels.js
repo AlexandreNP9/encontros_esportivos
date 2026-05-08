@@ -15,7 +15,7 @@ const buscarPorID = async (id) => {
     const query = `
         SELECT id, titulo, localidade, esporte, qtde_pessoas, dat_hora, criador_id, criado_em
         FROM eventos
-        WHERE id = $1
+        WHERE id = $1 AND deletado_em IS NULL;
     `;
     const resultado = await pool.query(query, [id]);
     return resultado.rows[0];
@@ -26,7 +26,7 @@ const listarEventos = async (esporte, localidade) => {
     let query = `
         SELECT id, titulo, localidade, esporte, qtde_pessoas, dat_hora, criador_id, criado_em
         FROM eventos
-        WHERE 1=1
+        WHERE deletado_em IS NULL
     `;
 
     if (esporte) {
@@ -47,46 +47,42 @@ const listarEventos = async (esporte, localidade) => {
 
 const deletarEvento = async (id) => {
     const query = `
-        DELETE FROM eventos
-        WHERE id = $1
+        UPDATE eventos
+        SET deletado_em = NOW()
+        WHERE id = $1 AND deletado_em IS NULL
+        RETURNING id;
     `;
-    await pool.query(query, [id]);
+    const resultado = await pool.query(query, [id]);
+    return resultado.rows[0];
 };
 
 const atualizarEvento = async (id, dados) => {
+    const camposPermitidos = ['titulo', 'localidade', 'esporte', 'qtde_pessoas', 'dat_hora'];
     const campos = [];
     const valores = [];
-
     let index = 1;
 
-    for (let chave in dados) {
-        campos.push(`${chave} = $${index}`);
-        valores.push(dados[chave]);
-        index++;
+    for (let chave of camposPermitidos) {
+        if (dados[chave] !== undefined) {
+            campos.push(`${chave} = $${index}`);
+            valores.push(dados[chave]);
+            index++;
+        }
     }
 
-    if (campos.length === 0) {
-        return null;
-    }
+    if (campos.length === 0) return null;
 
     const query = `
         UPDATE eventos
         SET ${campos.join(', ')}
-        WHERE id = $${index}
-        RETURNING *;
+        WHERE id = $${index} AND deletado_em IS NULL
+        RETURNING id, titulo, localidade, esporte, qtde_pessoas, dat_hora, criador_id, criado_em;
     `;
 
     valores.push(id);
 
     const resultado = await pool.query(query, valores);
-
     return resultado.rows[0];
 };
 
-module.exports = {
-    criarEvento,
-    buscarPorID,
-    listarEventos,
-    deletarEvento,
-    atualizarEvento
-};
+module.exports = { criarEvento, buscarPorID, listarEventos, deletarEvento, atualizarEvento };

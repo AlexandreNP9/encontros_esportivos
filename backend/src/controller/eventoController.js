@@ -1,5 +1,7 @@
 const eventoModel = require('../models/eventoModels');
 
+const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const criarEvento = async (req, res) => {
     try {
         const { titulo, localidade, esporte, qtde_pessoas, dat_hora, criador_id } = req.body;
@@ -23,13 +25,14 @@ const criarEvento = async (req, res) => {
             });
         }
 
+        if (!uuidRegex.test(criador_id)) {
+            return res.status(400).json({
+                mensagem: "criador_id inválido."
+            });
+        }
+
         const novoEvento = await eventoModel.criarEvento(
-            titulo,
-            localidade,
-            esporte,
-            qtde_pessoas,
-            dat_hora,
-            criador_id
+            titulo, localidade, esporte, qtde_pessoas, dat_hora, criador_id
         );
 
         return res.status(201).json({
@@ -37,10 +40,11 @@ const criarEvento = async (req, res) => {
             evento: novoEvento
         });
     } catch (erro) {
+        if (erro.code === '23503') {
+            return res.status(400).json({ mensagem: "Criador não encontrado." });
+        }
         console.error("Erro ao criar evento:", erro);
-        return res.status(500).json({
-            mensagem: "Erro interno do servidor."
-        });
+        return res.status(500).json({ mensagem: "Erro interno do servidor." });
     }
 };
 
@@ -48,26 +52,20 @@ const buscarEventoPorID = async (req, res) => {
     try {
         const { id } = req.params;
 
-        if (!Number.isInteger(Number(id)) || Number(id) <= 0 || isNaN(Number(id))) {
-            return res.status(400).json({
-                mensagem: "ID inválido. Deve ser um número inteiro positivo."
-            });
+        if (!uuidRegex.test(id)) {
+            return res.status(400).json({ mensagem: "ID inválido." });
         }
 
         const evento = await eventoModel.buscarPorID(id);
 
         if (!evento) {
-            return res.status(404).json({
-                mensagem: "Evento não encontrado."
-            });
+            return res.status(404).json({ mensagem: "Evento não encontrado." });
         }
 
         return res.status(200).json({ evento });
     } catch (erro) {
         console.error("Erro ao buscar evento:", erro);
-        return res.status(500).json({
-            mensagem: "Erro interno do servidor."
-        });
+        return res.status(500).json({ mensagem: "Erro interno do servidor." });
     }
 };
 
@@ -80,9 +78,7 @@ const listarEventos = async (req, res) => {
         return res.status(200).json({ eventos });
     } catch (erro) {
         console.error("Erro ao listar eventos:", erro);
-        return res.status(500).json({
-            mensagem: "Erro interno do servidor."
-        });
+        return res.status(500).json({ mensagem: "Erro interno do servidor." });
     }
 };
 
@@ -90,44 +86,52 @@ const deletarEvento = async (req, res) => {
     try {
         const { id } = req.params;
 
-        if (!Number.isInteger(Number(id)) || Number(id) <= 0 || isNaN(Number(id))) {
-            return res.status(400).json({
-                mensagem: "ID inválido. Deve ser um número inteiro positivo."
-            });
+        if (!uuidRegex.test(id)) {
+            return res.status(400).json({ mensagem: "ID inválido." });
         }
 
-        const evento = await eventoModel.buscarPorID(id);
+        const eventoDeletado = await eventoModel.deletarEvento(id);
 
-        if (!evento) {
-            return res.status(404).json({
-                mensagem: "Evento não encontrado."
-            });
+        if (!eventoDeletado) {
+            return res.status(404).json({ mensagem: "Evento não encontrado." });
         }
 
-        await eventoModel.deletarEvento(id);
-
-        return res.status(200).json({
-            mensagem: "Evento deletado com sucesso."
-        });
+        return res.status(204).send();
     } catch (erro) {
         console.error("Erro ao deletar evento:", erro);
-        return res.status(500).json({
-            mensagem: "Erro interno do servidor."
-        });
+        return res.status(500).json({ mensagem: "Erro interno do servidor." });
     }
 };
 
 const atualizarEvento = async (req, res) => {
     try {
         const { id } = req.params;
-
-        if (!Number.isInteger(Number(id)) || Number(id) <= 0 || isNaN(Number(id))) {
-            return res.status(400).json({
-                mensagem: "ID inválido. Deve ser um número inteiro positivo."
-            });
-        }
-        
         const dados = req.body;
+
+        if (!uuidRegex.test(id)) {
+            return res.status(400).json({ mensagem: "ID inválido." });
+        }
+
+        const camposPermitidos = ['titulo', 'localidade', 'esporte', 'qtde_pessoas', 'dat_hora'];
+        const temCampoValido = camposPermitidos.some(campo => campo in dados);
+        if (!temCampoValido) {
+            return res.status(400).json({ mensagem: "Nenhum campo válido para atualizar." });
+        }
+
+        if (dados.qtde_pessoas !== undefined) {
+            if (!Number.isInteger(Number(dados.qtde_pessoas)) || Number(dados.qtde_pessoas) <= 0) {
+                return res.status(400).json({
+                    mensagem: "Quantidade de pessoas deve ser um número inteiro positivo."
+                });
+            }
+        }
+
+        if (dados.dat_hora !== undefined) {
+            const dataEvento = new Date(dados.dat_hora);
+            if (isNaN(dataEvento.getTime())) {
+                return res.status(400).json({ mensagem: "Data e hora inválidas." });
+            }
+        }
 
         const eventoAtualizado = await eventoModel.atualizarEvento(id, dados);
 
@@ -136,20 +140,13 @@ const atualizarEvento = async (req, res) => {
         }
 
         return res.status(200).json({
-            mensagem: "Evento atualizado com sucesso",
+            mensagem: "Evento atualizado com sucesso.",
             evento: eventoAtualizado
         });
-
-    } catch (error) {
-        console.error("Erro ao atualizar evento:", error);
-        return res.status(500).json({ mensagem: "Erro interno do servidor" });
+    } catch (erro) {
+        console.error("Erro ao atualizar evento:", erro);
+        return res.status(500).json({ mensagem: "Erro interno do servidor." });
     }
 };
 
-module.exports = {
-    criarEvento,
-    buscarEventoPorID,
-    listarEventos,
-    deletarEvento,
-    atualizarEvento
-};
+module.exports = { criarEvento, buscarEventoPorID, listarEventos, deletarEvento, atualizarEvento };
