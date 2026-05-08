@@ -2,7 +2,11 @@ const request = require('supertest');
 const app = require('../index');
 const pool = require('../src/config/db');
 
+const UUID_INVALIDO = 'id-invalido';
+const UUID_INEXISTENTE = '00000000-0000-0000-0000-000000000000';
+
 afterAll(async () => {
+    await pool.query('TRUNCATE TABLE participantes_evento, eventos, usuarios RESTART IDENTITY CASCADE');
     await pool.end();
 });
 
@@ -17,11 +21,6 @@ describe('Testes da Rota POST /eventos', () => {
         `, ['Criador', 'Evento', `criador_${Math.random()}@email.com`, 'hash']);
 
         criadorId = result.rows[0].id;
-    });
-
-    afterAll(async () => {
-        await pool.query(`DELETE FROM eventos WHERE titulo LIKE 'Teste Evento%'`);
-        await pool.query(`DELETE FROM usuarios WHERE id = $1`, [criadorId]);
     });
 
     it('Cenário de Falha: Deve retornar 400 se faltar campos obrigatórios', async () => {
@@ -41,7 +40,7 @@ describe('Testes da Rota POST /eventos', () => {
                 localidade: "Quadra X",
                 esporte: "Vôlei",
                 qtde_pessoas: -1,
-                dat_hora: "2026-12-31 10:00:00",
+                dat_hora: "2026-12-31T10:00:00",
                 criador_id: criadorId
             });
 
@@ -49,7 +48,7 @@ describe('Testes da Rota POST /eventos', () => {
         expect(response.body.mensagem).toBe("Quantidade de pessoas deve ser um número inteiro positivo.");
     });
 
-    it('Cenário de Falha: Deve retornar 400 se data for inválida', async () => {
+    it('Cenário de Falha: Deve retornar 400 se dat_hora for inválida', async () => {
         const response = await request(app)
             .post('/eventos')
             .send({
@@ -65,6 +64,38 @@ describe('Testes da Rota POST /eventos', () => {
         expect(response.body.mensagem).toBe("Data e hora inválidas.");
     });
 
+    it('Cenário de Falha: Deve retornar 400 se criador_id não existir no banco', async () => {
+        const response = await request(app)
+            .post('/eventos')
+            .send({
+                titulo: "Teste Evento",
+                localidade: "Quadra X",
+                esporte: "Vôlei",
+                qtde_pessoas: 10,
+                dat_hora: "2026-12-31T10:00:00",
+                criador_id: UUID_INEXISTENTE
+            });
+
+        expect(response.status).toBe(400);
+        expect(response.body.mensagem).toBe("Criador não encontrado.");
+    });
+
+    it('Cenário de Falha: Deve retornar 400 se criador_id for inválido', async () => {
+        const response = await request(app)
+            .post('/eventos')
+            .send({
+                titulo: "Teste Evento",
+                localidade: "Quadra X",
+                esporte: "Vôlei",
+                qtde_pessoas: 10,
+                dat_hora: "2026-12-31T10:00:00",
+                criador_id: UUID_INVALIDO
+            });
+
+        expect(response.status).toBe(400);
+        expect(response.body.mensagem).toBe("criador_id inválido.");
+    });
+
     it('Cenário de Sucesso: Deve retornar 201 e salvar no banco', async () => {
         const response = await request(app)
             .post('/eventos')
@@ -73,7 +104,7 @@ describe('Testes da Rota POST /eventos', () => {
                 localidade: "Quadra Central",
                 esporte: "Vôlei",
                 qtde_pessoas: 12,
-                dat_hora: "2026-12-31 10:00:00",
+                dat_hora: "2026-12-31T10:00:00",
                 criador_id: criadorId
             });
 
@@ -81,12 +112,15 @@ describe('Testes da Rota POST /eventos', () => {
         expect(response.body).toHaveProperty('evento');
         expect(response.body.mensagem).toBe("Evento criado com sucesso.");
         expect(response.body.evento.titulo).toBe("Teste Evento Sucesso");
+        expect(response.body.evento.criador_id).toBe(criadorId);
+        expect(response.body.evento.id).toMatch(
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+        );
 
         const resultado = await pool.query(
             'SELECT * FROM eventos WHERE titulo = $1',
             ["Teste Evento Sucesso"]
         );
-
         expect(resultado.rows.length).toBeGreaterThan(0);
     });
 });
@@ -113,11 +147,6 @@ describe('Testes da Rota GET /eventos', () => {
         eventoCriado = evento.rows[0];
     });
 
-    afterAll(async () => {
-        await pool.query(`DELETE FROM eventos WHERE id = $1`, [eventoCriado.id]);
-        await pool.query(`DELETE FROM usuarios WHERE id = $1`, [criadorId]);
-    });
-
     describe('GET /eventos/:id', () => {
         it('Cenário de Sucesso: Deve retornar 200 e os dados do evento', async () => {
             const response = await request(app).get(`/eventos/${eventoCriado.id}`);
@@ -128,17 +157,18 @@ describe('Testes da Rota GET /eventos', () => {
         });
 
         it('Cenário de Falha: Deve retornar 404 se não existir', async () => {
-            const response = await request(app).get('/eventos/999999');
+            // ✅ UUID válido mas inexistente no banco
+            const response = await request(app).get(`/eventos/${UUID_INEXISTENTE}`);
 
             expect(response.status).toBe(404);
             expect(response.body.mensagem).toBe("Evento não encontrado.");
         });
 
         it('Cenário de Falha: Deve retornar 400 se ID inválido', async () => {
-            const response = await request(app).get('/eventos/abc');
+            const response = await request(app).get(`/eventos/${UUID_INVALIDO}`);
 
             expect(response.status).toBe(400);
-            expect(response.body.mensagem).toBe("ID inválido. Deve ser um número inteiro positivo.");
+            expect(response.body.mensagem).toBe("ID inválido.");
         });
     });
 
@@ -181,29 +211,47 @@ describe('Testes da Rota DELETE /eventos/:id', () => {
         eventoId = evento.rows[0].id;
     });
 
-    afterAll(async () => {
-        await pool.query(`DELETE FROM usuarios WHERE id = $1`, [criadorId]);
-    });
-
-    it('Cenário de Sucesso: Deve deletar o evento', async () => {
+    it('Cenário de Sucesso: Deve retornar 204 e marcar deletado_em', async () => {
         const response = await request(app).delete(`/eventos/${eventoId}`);
 
-        expect(response.status).toBe(200);
-        expect(response.body.mensagem).toBe("Evento deletado com sucesso.");
+        expect(response.status).toBe(204);
+
+        // confirma soft delete no banco
+        const resultado = await pool.query(
+            'SELECT deletado_em FROM eventos WHERE id = $1',
+            [eventoId]
+        );
+        expect(resultado.rows[0].deletado_em).not.toBeNull();
+    });
+
+    it('Cenário de Falha: Deve retornar 404 se evento já estiver deletado', async () => {
+        // tenta deletar o mesmo evento já deletado no teste anterior
+        const response = await request(app).delete(`/eventos/${eventoId}`);
+
+        expect(response.status).toBe(404);
+        expect(response.body.mensagem).toBe("Evento não encontrado.");
     });
 
     it('Cenário de Falha: Deve retornar 404 se não existir', async () => {
-        const response = await request(app).delete('/eventos/999999');
+        const response = await request(app).delete(`/eventos/${UUID_INEXISTENTE}`);
 
         expect(response.status).toBe(404);
         expect(response.body.mensagem).toBe("Evento não encontrado.");
     });
 
     it('Cenário de Falha: Deve retornar 400 se ID inválido', async () => {
-        const response = await request(app).delete('/eventos/abc');
+        const response = await request(app).delete(`/eventos/${UUID_INVALIDO}`);
 
         expect(response.status).toBe(400);
-        expect(response.body.mensagem).toBe("ID inválido. Deve ser um número inteiro positivo.");
+        expect(response.body.mensagem).toBe("ID inválido.");
+    });
+
+    it('Cenário de Integração: Evento deletado não deve aparecer no GET /eventos', async () => {
+        const response = await request(app).get('/eventos');
+
+        expect(response.status).toBe(200);
+        const ids = response.body.eventos.map(e => e.id);
+        expect(ids).not.toContain(eventoId);
     });
 });
 
@@ -229,34 +277,34 @@ describe('Testes da Rota PATCH /eventos/:id', () => {
         eventoId = evento.rows[0].id;
     });
 
-    afterAll(async () => {
-        await pool.query(`DELETE FROM eventos WHERE id = $1`, [eventoId]);
-        await pool.query(`DELETE FROM usuarios WHERE id = $1`, [criadorId]);
-    });
-
-    it('Cenário de Sucesso: Deve atualizar apenas um campo', async () => {
+    it('Cenário de Sucesso: Deve atualizar apenas um campo e retornar 200', async () => {
         const response = await request(app)
             .patch(`/eventos/${eventoId}`)
-            .send({
-                titulo: "Evento Atualizado PATCH"
-            });
+            .send({ titulo: "Evento Atualizado PATCH" });
 
-        expect(response.status).toBe(200);
+        expect(response.status).toBe(200); // ← PATCH retorna 200, não 204
         expect(response.body).toHaveProperty('evento');
         expect(response.body.evento.titulo).toBe("Evento Atualizado PATCH");
 
-        // Confirma no banco
         const resultado = await pool.query(
             'SELECT titulo FROM eventos WHERE id = $1',
             [eventoId]
         );
-
         expect(resultado.rows[0].titulo).toBe("Evento Atualizado PATCH");
+    });
+
+    it('Cenário de Falha: Deve retornar 400 se nenhum campo válido for enviado', async () => {
+        const response = await request(app)
+            .patch(`/eventos/${eventoId}`)
+            .send({});
+
+        expect(response.status).toBe(400);
+        expect(response.body.mensagem).toBe("Nenhum campo válido para atualizar.");
     });
 
     it('Cenário de Falha: Deve retornar 404 se não existir', async () => {
         const response = await request(app)
-            .patch('/eventos/999999')
+            .patch(`/eventos/${UUID_INEXISTENTE}`) // ← UUID válido mas inexistente
             .send({ titulo: "Teste" });
 
         expect(response.status).toBe(404);
@@ -265,10 +313,10 @@ describe('Testes da Rota PATCH /eventos/:id', () => {
 
     it('Cenário de Falha: Deve retornar 400 se ID inválido', async () => {
         const response = await request(app)
-            .patch('/eventos/abc')
+            .patch(`/eventos/${UUID_INVALIDO}`)
             .send({ titulo: "Teste" });
 
         expect(response.status).toBe(400);
-        expect(response.body.mensagem).toBe("ID inválido. Deve ser um número inteiro positivo.");
+        expect(response.body.mensagem).toBe("ID inválido.");
     });
 });
