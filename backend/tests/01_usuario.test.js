@@ -7,8 +7,6 @@ const UUID_INVALIDO = 'id-invalido';
 const UUID_INEXISTENTE = '00000000-0000-0000-0000-000000000000';
 
 afterAll(async () => {
-    await pool.query('TRUNCATE TABLE usuarios RESTART IDENTITY CASCADE');
-    await pool.end();
 });
 
 describe('Testes da Rota POST /usuarios', () => {

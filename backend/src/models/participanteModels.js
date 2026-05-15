@@ -1,0 +1,23 @@
+const pool = require('../config/db');
+
+const inscreverParticipante = async (evento_id, usuario_id) => {
+    const query = `
+        INSERT INTO participantes_evento (evento_id, usuario_id)
+        VALUES ($1, $2)
+        RETURNING evento_id, usuario_id, inscrito_em;
+    `;
+    const resultado = await pool.query(query, [evento_id, usuario_id]);
+    return resultado.rows[0];
+};
+
+const contarParticipantes = async (evento_id) => {
+    const query = `
+        SELECT COUNT(*) AS total
+        FROM participantes_evento
+        WHERE evento_id = $1;
+    `;
+    const resultado = await pool.query(query, [evento_id]);
+    return parseInt(resultado.rows[0].total);
+};
+
+module.exports = { inscreverParticipante, contarParticipantes };

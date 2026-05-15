@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon index.js",
-    "test": "NODE_ENV=test jest"
+    "test": "NODE_ENV=test jest --runInBand"
   },
   "repository": {
     "type": "git",
@@ -18,6 +18,13 @@
     "url": "https://github.com/AlexandreNP9/encontros_esportivos_back/issues"
   },
   "homepage": "https://github.com/AlexandreNP9/encontros_esportivos_back#readme",
+  "jest": {
+    "testMatch": [
+      "**/tests/01_usuario.test.js",
+      "**/tests/02_evento.test.js",
+      "**/tests/03_participantes.test.js"
+    ]
+  },
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
