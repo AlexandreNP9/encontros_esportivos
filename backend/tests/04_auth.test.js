@@ -89,3 +89,13 @@ describe('Testes da Rota POST /auth/login', () => {
         expect(response.body.mensagem).toBe("Credenciais inválidas.");
     });
 });
+
+describe('Testes da Rota POST /auth/logout', () => {
+    it('Cenário de Sucesso: Deve retornar 200', async () => {
+        const response = await request(app)
+            .post('/auth/logout');
+
+        expect(response.status).toBe(200);
+        expect(response.body.mensagem).toBe("Logout realizado com sucesso.");
+    });
+});
