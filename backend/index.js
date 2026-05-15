@@ -5,6 +5,7 @@ const swaggerSpec = require('./src/config/swagger');
 const usuarioRoutes = require('./src/routes/usuarioRoutes');
 const eventoRoutes = require('./src/routes/eventoRoutes');
 const participanteRoutes = require('./src/routes/participanteRoutes');
+const authRoutes = require('./src/routes/authRoutes');
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use('/usuarios', usuarioRoutes);
 app.use('/eventos', eventoRoutes);
 app.use('/eventos/:id/participantes', participanteRoutes);
+app.use('/auth', authRoutes);
 
 app.listen(3000, () => {
     console.log("Servidor rodando na porta 3000!");
