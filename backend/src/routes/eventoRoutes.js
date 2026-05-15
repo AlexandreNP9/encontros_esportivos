@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const eventoController = require('../controller/eventoController');
+const autenticar = require('../middleware/autenticar');
 
 /**
  * @swagger
@@ -40,7 +41,7 @@ const eventoController = require('../controller/eventoController');
  *             schema:
  *               $ref: '#/components/schemas/Erro500'
  */
-router.post('/', eventoController.criarEvento);
+router.post('/', autenticar, eventoController.criarEvento);
 
 /**
  * @swagger
@@ -78,7 +79,7 @@ router.post('/', eventoController.criarEvento);
  *             schema:
  *               $ref: '#/components/schemas/Erro500'
  */
-router.get('/', eventoController.listarEventos);
+router.get('/', eventoController.listarEventos); 
 
 /**
  * @swagger
@@ -176,7 +177,7 @@ router.get('/:id', eventoController.buscarEventoPorID);
  *             schema:
  *               $ref: '#/components/schemas/Erro500'
  */
-router.patch('/:id', eventoController.atualizarEvento);
+router.patch('/:id', autenticar, eventoController.atualizarEvento);
 
 /**
  * @swagger
@@ -221,6 +222,6 @@ router.patch('/:id', eventoController.atualizarEvento);
  *             schema:
  *               $ref: '#/components/schemas/Erro500'
  */
-router.delete('/:id', eventoController.deletarEvento);
+router.delete('/:id', autenticar, eventoController.deletarEvento);
 
 module.exports = router;

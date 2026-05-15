@@ -2,6 +2,7 @@ const request = require('supertest');
 const app = require('../index');
 const pool = require('../src/config/db');
 const bcrypt = require('bcrypt');
+const { gerarTokenTeste } = require('./helpers/auth');
 
 const UUID_INVALIDO = 'id-invalido';
 const UUID_INEXISTENTE = '00000000-0000-0000-0000-000000000000';
@@ -183,8 +184,10 @@ describe('Testes da Rota GET /usuarios', () => {
 
 describe('Testes da Rota PATCH /usuarios/:id', () => {
     let usuarioCriado;
+    let token;
 
     beforeAll(async () => {
+        token = await gerarTokenTeste();
         const resultado = await pool.query(`
             INSERT INTO usuarios (nome, sobrenome, email, senha)
             VALUES ($1, $2, $3, $4)
@@ -197,6 +200,7 @@ describe('Testes da Rota PATCH /usuarios/:id', () => {
     it('Cenário de Sucesso: Deve atualizar apenas o nome e retornar 200', async () => {
         const response = await request(app)
             .patch(`/usuarios/${usuarioCriado.id}`)
+            .set('Authorization', `Bearer ${token}`) 
             .send({ nome: "NomeAtualizado" });
 
         expect(response.status).toBe(200);
@@ -216,6 +220,7 @@ describe('Testes da Rota PATCH /usuarios/:id', () => {
 
         const response = await request(app)
             .patch(`/usuarios/${usuarioCriado.id}`)
+            .set('Authorization', `Bearer ${token}`) 
             .send({ email: novoEmail });
 
         expect(response.status).toBe(200);
@@ -225,6 +230,7 @@ describe('Testes da Rota PATCH /usuarios/:id', () => {
     it('Cenário de Falha: Deve retornar 404 se o usuário não existir', async () => {
         const response = await request(app)
             .patch(`/usuarios/${UUID_INEXISTENTE}`)
+            .set('Authorization', `Bearer ${token}`) 
             .send({ nome: "Teste" });
 
         expect(response.status).toBe(404);
@@ -234,6 +240,7 @@ describe('Testes da Rota PATCH /usuarios/:id', () => {
     it('Cenário de Falha: Deve retornar 400 se o ID for inválido', async () => {
         const response = await request(app)
             .patch(`/usuarios/${UUID_INVALIDO}`)
+            .set('Authorization', `Bearer ${token}`) 
             .send({ nome: "Teste" });
 
         expect(response.status).toBe(400);
@@ -243,6 +250,7 @@ describe('Testes da Rota PATCH /usuarios/:id', () => {
     it('Cenário de Falha: Deve retornar 400 se nenhum campo válido for enviado', async () => {
         const response = await request(app)
             .patch(`/usuarios/${usuarioCriado.id}`)
+            .set('Authorization', `Bearer ${token}`) 
             .send({});
 
         expect(response.status).toBe(400);
@@ -252,6 +260,7 @@ describe('Testes da Rota PATCH /usuarios/:id', () => {
     it('Cenário de Falha: Deve retornar 400 se o e-mail for inválido', async () => {
         const response = await request(app)
             .patch(`/usuarios/${usuarioCriado.id}`)
+            .set('Authorization', `Bearer ${token}`) 
             .send({ email: "email-invalido" });
 
         expect(response.status).toBe(400);
@@ -267,6 +276,7 @@ describe('Testes da Rota PATCH /usuarios/:id', () => {
 
         const response = await request(app)
             .patch(`/usuarios/${usuarioCriado.id}`)
+            .set('Authorization', `Bearer ${token}`) 
             .send({ email: segundo.rows[0].email });
 
         expect(response.status).toBe(409);
@@ -276,8 +286,10 @@ describe('Testes da Rota PATCH /usuarios/:id', () => {
 
 describe('Testes da Rota DELETE /usuarios/:id', () => {
     let usuarioCriado;
+    let token;
 
     beforeAll(async () => {
+        token = await gerarTokenTeste();
         const resultado = await pool.query(`
             INSERT INTO usuarios (nome, sobrenome, email, senha)
             VALUES ($1, $2, $3, $4)
@@ -289,7 +301,8 @@ describe('Testes da Rota DELETE /usuarios/:id', () => {
 
     it('Cenário de Sucesso: Deve marcar deletado_em e retornar 204', async () => {
         const response = await request(app)
-            .delete(`/usuarios/${usuarioCriado.id}`);
+            .delete(`/usuarios/${usuarioCriado.id}`)
+            .set('Authorization', `Bearer ${token}`); 
 
         expect(response.status).toBe(204);
 
@@ -302,7 +315,8 @@ describe('Testes da Rota DELETE /usuarios/:id', () => {
 
     it('Cenário de Falha: Deve retornar 404 se o usuário já estiver deletado', async () => {
         const response = await request(app)
-            .delete(`/usuarios/${usuarioCriado.id}`);
+            .delete(`/usuarios/${usuarioCriado.id}`)
+            .set('Authorization', `Bearer ${token}`);
 
         expect(response.status).toBe(404);
         expect(response.body.mensagem).toBe("Usuário não encontrado.");
@@ -310,7 +324,8 @@ describe('Testes da Rota DELETE /usuarios/:id', () => {
 
     it('Cenário de Falha: Deve retornar 404 se o ID não existir', async () => {
         const response = await request(app)
-            .delete(`/usuarios/${UUID_INEXISTENTE}`);
+            .delete(`/usuarios/${UUID_INEXISTENTE}`)
+            .set('Authorization', `Bearer ${token}`);
 
         expect(response.status).toBe(404);
         expect(response.body.mensagem).toBe("Usuário não encontrado.");
@@ -318,7 +333,8 @@ describe('Testes da Rota DELETE /usuarios/:id', () => {
 
     it('Cenário de Falha: Deve retornar 400 se o ID for inválido', async () => {
         const response = await request(app)
-            .delete(`/usuarios/${UUID_INVALIDO}`);
+            .delete(`/usuarios/${UUID_INVALIDO}`)
+            .set('Authorization', `Bearer ${token}`);
 
         expect(response.status).toBe(400);
         expect(response.body.mensagem).toBe("ID inválido.");

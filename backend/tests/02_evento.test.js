@@ -1,6 +1,7 @@
 const request = require('supertest');
 const app = require('../index');
 const pool = require('../src/config/db');
+const { gerarTokenTeste } = require('./helpers/auth');
 
 const UUID_INVALIDO = 'id-invalido';
 const UUID_INEXISTENTE = '00000000-0000-0000-0000-000000000000';
@@ -12,8 +13,10 @@ afterAll(async () => {
 
 describe('Testes da Rota POST /eventos', () => {
     let criadorId;
+    let token;
 
     beforeAll(async () => {
+        token = await gerarTokenTeste();
         const result = await pool.query(`
             INSERT INTO usuarios (nome, sobrenome, email, senha)
             VALUES ($1, $2, $3, $4)
@@ -26,6 +29,7 @@ describe('Testes da Rota POST /eventos', () => {
     it('Cenário de Falha: Deve retornar 400 se faltar campos obrigatórios', async () => {
         const response = await request(app)
             .post('/eventos')
+            .set('Authorization', `Bearer ${token}`)
             .send({ titulo: "Teste Evento" });
 
         expect(response.status).toBe(400);
@@ -35,6 +39,7 @@ describe('Testes da Rota POST /eventos', () => {
     it('Cenário de Falha: Deve retornar 400 se qtde_pessoas for inválida', async () => {
         const response = await request(app)
             .post('/eventos')
+            .set('Authorization', `Bearer ${token}`)
             .send({
                 titulo: "Teste Evento",
                 localidade: "Quadra X",
@@ -51,6 +56,7 @@ describe('Testes da Rota POST /eventos', () => {
     it('Cenário de Falha: Deve retornar 400 se dat_hora for inválida', async () => {
         const response = await request(app)
             .post('/eventos')
+            .set('Authorization', `Bearer ${token}`)
             .send({
                 titulo: "Teste Evento",
                 localidade: "Quadra X",
@@ -67,6 +73,7 @@ describe('Testes da Rota POST /eventos', () => {
     it('Cenário de Falha: Deve retornar 400 se criador_id não existir no banco', async () => {
         const response = await request(app)
             .post('/eventos')
+            .set('Authorization', `Bearer ${token}`)
             .send({
                 titulo: "Teste Evento",
                 localidade: "Quadra X",
@@ -83,6 +90,7 @@ describe('Testes da Rota POST /eventos', () => {
     it('Cenário de Falha: Deve retornar 400 se criador_id for inválido', async () => {
         const response = await request(app)
             .post('/eventos')
+            .set('Authorization', `Bearer ${token}`)
             .send({
                 titulo: "Teste Evento",
                 localidade: "Quadra X",
@@ -99,6 +107,7 @@ describe('Testes da Rota POST /eventos', () => {
     it('Cenário de Sucesso: Deve retornar 201 e salvar no banco', async () => {
         const response = await request(app)
             .post('/eventos')
+            .set('Authorization', `Bearer ${token}`)
             .send({
                 titulo: "Teste Evento Sucesso",
                 localidade: "Quadra Central",
@@ -205,8 +214,10 @@ describe('Testes da Rota GET /eventos', () => {
 describe('Testes da Rota DELETE /eventos/:id', () => {
     let eventoId;
     let criadorId;
+    let token;
 
     beforeAll(async () => {
+        token = await gerarTokenTeste();
         const user = await pool.query(`
             INSERT INTO usuarios (nome, sobrenome, email, senha)
             VALUES ($1, $2, $3, $4)
@@ -235,6 +246,7 @@ describe('Testes da Rota DELETE /eventos/:id', () => {
 
         const response = await request(app)
             .delete(`/eventos/${eventoId}`)
+            .set('Authorization', `Bearer ${token}`)
             .set('Content-Type', 'application/json')
             .send({ usuario_id: outroId });
 
@@ -245,6 +257,7 @@ describe('Testes da Rota DELETE /eventos/:id', () => {
     it('Cenário de Sucesso: Deve retornar 204 e marcar deletado_em', async () => {
         const response = await request(app)
             .delete(`/eventos/${eventoId}`)
+            .set('Authorization', `Bearer ${token}`)
             .set('Content-Type', 'application/json')
             .send({ usuario_id: criadorId });
 
@@ -260,6 +273,7 @@ describe('Testes da Rota DELETE /eventos/:id', () => {
     it('Cenário de Falha: Deve retornar 404 se evento já estiver deletado', async () => {
         const response = await request(app)
             .delete(`/eventos/${eventoId}`)
+            .set('Authorization', `Bearer ${token}`)
             .set('Content-Type', 'application/json')
             .send({ usuario_id: criadorId });
 
@@ -270,6 +284,7 @@ describe('Testes da Rota DELETE /eventos/:id', () => {
     it('Cenário de Falha: Deve retornar 404 se não existir', async () => {
         const response = await request(app)
             .delete(`/eventos/${UUID_INEXISTENTE}`)
+            .set('Authorization', `Bearer ${token}`)
             .set('Content-Type', 'application/json')
             .send({ usuario_id: criadorId });
 
@@ -280,6 +295,7 @@ describe('Testes da Rota DELETE /eventos/:id', () => {
     it('Cenário de Falha: Deve retornar 400 se ID inválido', async () => {
         const response = await request(app)
             .delete(`/eventos/${UUID_INVALIDO}`)
+            .set('Authorization', `Bearer ${token}`)
             .set('Content-Type', 'application/json')
             .send({ usuario_id: criadorId });
 
@@ -293,5 +309,87 @@ describe('Testes da Rota DELETE /eventos/:id', () => {
         expect(response.status).toBe(200);
         const ids = response.body.eventos.map(e => e.id);
         expect(ids).not.toContain(eventoId);
+    });
+});
+
+describe('Testes da Rota PATCH /eventos/:id', () => {
+    let eventoId;
+    let criadorId;
+    let token;
+
+    beforeAll(async () => {
+        token = await gerarTokenTeste();
+
+        const user = await pool.query(`
+            INSERT INTO usuarios (nome, sobrenome, email, senha)
+            VALUES ($1, $2, $3, $4)
+            RETURNING id;
+        `, ['Patch', 'Evento', `patch_${Math.random()}@email.com`, 'hash']);
+
+        criadorId = user.rows[0].id;
+
+        const evento = await pool.query(`
+            INSERT INTO eventos (titulo, localidade, esporte, qtde_pessoas, dat_hora, criador_id)
+            VALUES ($1, $2, $3, $4, NOW(), $5)
+            RETURNING id;
+        `, ['Teste Evento PATCH', 'Quadra C', 'Vôlei', 10, criadorId]);
+
+        eventoId = evento.rows[0].id;
+    });
+
+    it('Cenário de Sucesso: Deve atualizar apenas um campo e retornar 200', async () => {
+        const response = await request(app)
+            .patch(`/eventos/${eventoId}`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({ titulo: "Evento Atualizado PATCH" });
+
+        expect(response.status).toBe(200);
+        expect(response.body).toHaveProperty('evento');
+        expect(response.body.evento.titulo).toBe("Evento Atualizado PATCH");
+
+        const resultado = await pool.query(
+            'SELECT titulo FROM eventos WHERE id = $1',
+            [eventoId]
+        );
+        expect(resultado.rows[0].titulo).toBe("Evento Atualizado PATCH");
+    });
+
+    it('Cenário de Falha: Deve retornar 401 se não estiver autenticado', async () => {
+        const response = await request(app)
+            .patch(`/eventos/${eventoId}`)
+            .send({ titulo: "Teste" });
+
+        expect(response.status).toBe(401);
+        expect(response.body.mensagem).toBe("Token de autenticação ausente.");
+    });
+
+    it('Cenário de Falha: Deve retornar 400 se nenhum campo válido for enviado', async () => {
+        const response = await request(app)
+            .patch(`/eventos/${eventoId}`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({});
+
+        expect(response.status).toBe(400);
+        expect(response.body.mensagem).toBe("Nenhum campo válido para atualizar.");
+    });
+
+    it('Cenário de Falha: Deve retornar 404 se não existir', async () => {
+        const response = await request(app)
+            .patch(`/eventos/${UUID_INEXISTENTE}`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({ titulo: "Teste" });
+
+        expect(response.status).toBe(404);
+        expect(response.body.mensagem).toBe("Evento não encontrado.");
+    });
+
+    it('Cenário de Falha: Deve retornar 400 se ID inválido', async () => {
+        const response = await request(app)
+            .patch(`/eventos/${UUID_INVALIDO}`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({ titulo: "Teste" });
+
+        expect(response.status).toBe(400);
+        expect(response.body.mensagem).toBe("ID inválido.");
     });
 });
