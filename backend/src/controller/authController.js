@@ -48,4 +48,10 @@ const login = async (req, res) => {
     }
 };
 
-module.exports = { login };
+const logout = async (req, res) => {
+    return res.status(200).json({
+        mensagem: "Logout realizado com sucesso."
+    });
+};
+
+module.exports = { login, logout };

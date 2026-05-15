@@ -8,7 +8,7 @@ const buscarUsuarioPorEmail = async (email) => {
     `;
 
     const resultado = await pool.query(query, [email]);
-    return resultado.row[0];
+    return resultado.rows[0];
 }
 
 module.exports = { buscarUsuarioPorEmail };
