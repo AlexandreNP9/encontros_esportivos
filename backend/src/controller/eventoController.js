@@ -4,9 +4,10 @@ const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 
 const criarEvento = async (req, res) => {
     try {
-        const { titulo, localidade, esporte, qtde_pessoas, dat_hora, criador_id } = req.body;
+        const { titulo, localidade, esporte, qtde_pessoas, dat_hora} = req.body;
+        const criador_id = req.usuario.id;
 
-        if (!titulo || !localidade || !esporte || !qtde_pessoas || !dat_hora || !criador_id) {
+        if (!titulo || !localidade || !esporte || !qtde_pessoas || !dat_hora) {
             return res.status(400).json({
                 mensagem: "Erro: Todos os campos são obrigatórios."
             });
@@ -85,14 +86,10 @@ const listarEventos = async (req, res) => {
 const deletarEvento = async (req, res) => {
     try {
         const { id } = req.params;
-        const { usuario_id } = req.body || {};
+        const criador_id = req.usuario.id;
 
         if (!uuidRegex.test(id)) {
             return res.status(400).json({ mensagem: "ID inválido." });
-        }
-
-        if (!usuario_id || !uuidRegex.test(usuario_id)) {
-            return res.status(400).json({ mensagem: "usuario_id é obrigatório." });
         }
 
         const evento = await eventoModel.buscarPorID(id);
@@ -100,8 +97,7 @@ const deletarEvento = async (req, res) => {
             return res.status(404).json({ mensagem: "Evento não encontrado." });
         }
 
-        // RN — verifica se quem está deletando é o criador
-        if (evento.criador_id !== usuario_id) {
+        if (evento.criador_id !== criador_id) {
             return res.status(403).json({ mensagem: "Apenas o criador pode deletar o evento." });
         }
 

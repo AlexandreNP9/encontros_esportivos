@@ -97,7 +97,7 @@ describe('Testes da Rota GET /usuarios', () => {
             INSERT INTO usuarios (nome, sobrenome, email, senha)
             VALUES ($1, $2, $3, $4)
             RETURNING id, nome, sobrenome, email, criado_em;
-        `, ['Doris', 'Mcclain', 'doris_get@email.com', await bcrypt.hash('password', 10)]);
+        `, ['Doris', 'Mcclain', `doris_get_${Math.random()}@email.com`, await bcrypt.hash('password', 10)]);
 
         usuarioCriado = resultado.rows[0];
     });
