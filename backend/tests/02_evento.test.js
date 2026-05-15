@@ -6,11 +6,8 @@ const UUID_INVALIDO = 'id-invalido';
 const UUID_INEXISTENTE = '00000000-0000-0000-0000-000000000000';
 
 afterAll(async () => {
-<<<<<<< HEAD:backend/tests/evento.test.js
     await pool.query('TRUNCATE TABLE participantes_evento, eventos, usuarios RESTART IDENTITY CASCADE');
     await pool.end();
-=======
->>>>>>> 5a28f2e (feat: implementar inscrição de participantes em eventos com testes):backend/tests/02_evento.test.js
 });
 
 describe('Testes da Rota POST /eventos', () => {
@@ -159,11 +156,14 @@ describe('Testes da Rota GET /eventos', () => {
             expect(response.body.evento.id).toBe(eventoCriado.id);
         });
 
+        it('Cenário de Sucesso: Deve retornar 200 e listar todos os eventos', async () => {
+            const response = await request(app).get('/eventos');
+
+            expect(response.status).toBe(200);
+            expect(Array.isArray(response.body.eventos)).toBe(true);
+        });
+
         it('Cenário de Falha: Deve retornar 404 se não existir', async () => {
-<<<<<<< HEAD:backend/tests/evento.test.js
-            // ✅ UUID válido mas inexistente no banco
-=======
->>>>>>> 5a28f2e (feat: implementar inscrição de participantes em eventos com testes):backend/tests/02_evento.test.js
             const response = await request(app).get(`/eventos/${UUID_INEXISTENTE}`);
 
             expect(response.status).toBe(404);
@@ -191,6 +191,13 @@ describe('Testes da Rota GET /eventos', () => {
 
             expect(response.status).toBe(200);
             expect(response.body.eventos).toEqual([]);
+        });
+
+        it('Cenário de Sucesso: Deve retornar eventos filtrados por localidade', async () => {
+            const response = await request(app).get('/eventos?localidade=Quadra A');
+
+            expect(response.status).toBe(200);
+            expect(response.body.eventos.length).toBeGreaterThan(0);
         });
     });
 });
@@ -224,10 +231,6 @@ describe('Testes da Rota DELETE /eventos/:id', () => {
 
         expect(response.status).toBe(204);
 
-<<<<<<< HEAD:backend/tests/evento.test.js
-        // confirma soft delete no banco
-=======
->>>>>>> 5a28f2e (feat: implementar inscrição de participantes em eventos com testes):backend/tests/02_evento.test.js
         const resultado = await pool.query(
             'SELECT deletado_em FROM eventos WHERE id = $1',
             [eventoId]
@@ -236,10 +239,6 @@ describe('Testes da Rota DELETE /eventos/:id', () => {
     });
 
     it('Cenário de Falha: Deve retornar 404 se evento já estiver deletado', async () => {
-<<<<<<< HEAD:backend/tests/evento.test.js
-        // tenta deletar o mesmo evento já deletado no teste anterior
-=======
->>>>>>> 5a28f2e (feat: implementar inscrição de participantes em eventos com testes):backend/tests/02_evento.test.js
         const response = await request(app).delete(`/eventos/${eventoId}`);
 
         expect(response.status).toBe(404);
@@ -318,11 +317,8 @@ describe('Testes da Rota PATCH /eventos/:id', () => {
 
     it('Cenário de Falha: Deve retornar 404 se não existir', async () => {
         const response = await request(app)
-<<<<<<< HEAD:backend/tests/evento.test.js
-            .patch(`/eventos/${UUID_INEXISTENTE}`) // ← UUID válido mas inexistente
-=======
             .patch(`/eventos/${UUID_INEXISTENTE}`)
->>>>>>> 5a28f2e (feat: implementar inscrição de participantes em eventos com testes):backend/tests/02_evento.test.js
+
             .send({ titulo: "Teste" });
 
         expect(response.status).toBe(404);
