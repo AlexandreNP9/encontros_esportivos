@@ -85,13 +85,27 @@ const listarEventos = async (req, res) => {
 const deletarEvento = async (req, res) => {
     try {
         const { id } = req.params;
+        const { usuario_id } = req.body || {};
 
         if (!uuidRegex.test(id)) {
             return res.status(400).json({ mensagem: "ID inválido." });
         }
 
-        const eventoDeletado = await eventoModel.deletarEvento(id);
+        if (!usuario_id || !uuidRegex.test(usuario_id)) {
+            return res.status(400).json({ mensagem: "usuario_id é obrigatório." });
+        }
 
+        const evento = await eventoModel.buscarPorID(id);
+        if (!evento) {
+            return res.status(404).json({ mensagem: "Evento não encontrado." });
+        }
+
+        // RN — verifica se quem está deletando é o criador
+        if (evento.criador_id !== usuario_id) {
+            return res.status(403).json({ mensagem: "Apenas o criador pode deletar o evento." });
+        }
+
+        const eventoDeletado = await eventoModel.deletarEvento(id);
         if (!eventoDeletado) {
             return res.status(404).json({ mensagem: "Evento não encontrado." });
         }

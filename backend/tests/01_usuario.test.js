@@ -331,4 +331,5 @@ describe('Testes da Rota DELETE /usuarios/:id', () => {
         const ids = response.body.usuarios.map(u => u.id);
         expect(ids).not.toContain(usuarioCriado.id);
     });
+
 });
