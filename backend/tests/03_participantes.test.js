@@ -1,6 +1,7 @@
 const request = require('supertest');
 const app = require('../index');
 const pool = require('../src/config/db');
+const { gerarTokenTeste } = require('./helpers/auth');
 
 const UUID_INVALIDO = 'id-invalido';
 const UUID_INEXISTENTE = '00000000-0000-0000-0000-000000000000';
@@ -14,8 +15,10 @@ describe('Testes da Rota POST /eventos/:id/participantes', () => {
     let eventoId;
     let usuarioId;
     let eventoLotadoId;
+    let token;
 
     beforeAll(async () => {
+        token = await gerarTokenTeste();
         // cria usuário
         const usuario = await pool.query(`
             INSERT INTO usuarios (nome, sobrenome, email, senha)
@@ -62,6 +65,7 @@ describe('Testes da Rota POST /eventos/:id/participantes', () => {
     it('Cenário de Sucesso: Deve retornar 201 confirmando a inscrição', async () => {
         const response = await request(app)
             .post(`/eventos/${eventoId}/participantes`)
+            .set('Authorization', `Bearer ${token}`)
             .send({ usuario_id: usuarioId });
 
         expect(response.status).toBe(201);
@@ -82,6 +86,7 @@ describe('Testes da Rota POST /eventos/:id/participantes', () => {
         // tenta inscrever o mesmo usuário novamente
         const response = await request(app)
             .post(`/eventos/${eventoId}/participantes`)
+            .set('Authorization', `Bearer ${token}`)
             .send({ usuario_id: usuarioId });
 
         expect(response.status).toBe(409);
@@ -91,6 +96,7 @@ describe('Testes da Rota POST /eventos/:id/participantes', () => {
     it('Cenário de Falha - Evento cheio: Deve retornar 409', async () => {
         const response = await request(app)
             .post(`/eventos/${eventoLotadoId}/participantes`)
+            .set('Authorization', `Bearer ${token}`)
             .send({ usuario_id: usuarioId });
 
         expect(response.status).toBe(409);
@@ -100,6 +106,7 @@ describe('Testes da Rota POST /eventos/:id/participantes', () => {
     it('Cenário de Falha - Evento inexistente: Deve retornar 404', async () => {
         const response = await request(app)
             .post(`/eventos/${UUID_INEXISTENTE}/participantes`)
+            .set('Authorization', `Bearer ${token}`)
             .send({ usuario_id: usuarioId });
 
         expect(response.status).toBe(404);
@@ -109,6 +116,7 @@ describe('Testes da Rota POST /eventos/:id/participantes', () => {
     it('Cenário de Falha - Usuário inexistente: Deve retornar 404', async () => {
         const response = await request(app)
             .post(`/eventos/${eventoId}/participantes`)
+            .set('Authorization', `Bearer ${token}`)
             .send({ usuario_id: UUID_INEXISTENTE });
 
         expect(response.status).toBe(404);
@@ -118,6 +126,7 @@ describe('Testes da Rota POST /eventos/:id/participantes', () => {
     it('Cenário de Falha - ID do evento inválido: Deve retornar 400', async () => {
         const response = await request(app)
             .post(`/eventos/${UUID_INVALIDO}/participantes`)
+            .set('Authorization', `Bearer ${token}`)
             .send({ usuario_id: usuarioId });
 
         expect(response.status).toBe(400);
@@ -127,6 +136,7 @@ describe('Testes da Rota POST /eventos/:id/participantes', () => {
     it('Cenário de Falha - usuario_id ausente: Deve retornar 400', async () => {
         const response = await request(app)
             .post(`/eventos/${eventoId}/participantes`)
+            .set('Authorization', `Bearer ${token}`)
             .send({});
 
         expect(response.status).toBe(400);
@@ -136,6 +146,7 @@ describe('Testes da Rota POST /eventos/:id/participantes', () => {
     it('Cenário de Falha - usuario_id inválido: Deve retornar 400', async () => {
         const response = await request(app)
             .post(`/eventos/${eventoId}/participantes`)
+            .set('Authorization', `Bearer ${token}`)
             .send({ usuario_id: UUID_INVALIDO });
 
         expect(response.status).toBe(400);

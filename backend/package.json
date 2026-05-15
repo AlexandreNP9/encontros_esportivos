@@ -22,7 +22,8 @@
     "testMatch": [
       "**/tests/01_usuario.test.js",
       "**/tests/02_evento.test.js",
-      "**/tests/03_participantes.test.js"
+      "**/tests/03_participantes.test.js",
+      "**/tests/04_auth.test.js"
     ]
   },
   "dependencies": {

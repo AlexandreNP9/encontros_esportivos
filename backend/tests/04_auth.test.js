@@ -99,3 +99,66 @@ describe('Testes da Rota POST /auth/logout', () => {
         expect(response.body.mensagem).toBe("Logout realizado com sucesso.");
     });
 });
+
+describe('Testes do Middleware de Autenticação', () => {
+    let token;
+
+    beforeAll(async () => {
+        // faz login para pegar um token válido
+        const resultado = await pool.query(`
+            INSERT INTO usuarios (nome, sobrenome, email, senha)
+            VALUES ($1, $2, $3, $4)
+            RETURNING id;
+        `, ['Middleware', 'Teste', `middleware_${Math.random()}@email.com`, await bcrypt.hash('password123', 10)]);
+
+        const response = await request(app)
+            .post('/auth/login')
+            .send({
+                email: resultado.rows[0].email,
+                senha: 'password123'
+            });
+
+        // precisa do email para login — refaça a query retornando email também
+        const user = await pool.query(
+            'SELECT email FROM usuarios WHERE id = $1',
+            [resultado.rows[0].id]
+        );
+
+        const loginResponse = await request(app)
+            .post('/auth/login')
+            .send({
+                email: user.rows[0].email,
+                senha: 'password123'
+            });
+
+        token = loginResponse.body.token;
+    });
+
+    it('Cenário de Falha: Deve retornar 401 se o token estiver ausente', async () => {
+        const response = await request(app)
+            .patch(`/usuarios/00000000-0000-0000-0000-000000000000`)
+            .send({ nome: "Teste" });
+
+        expect(response.status).toBe(401);
+        expect(response.body.mensagem).toBe("Token de autenticação ausente.");
+    });
+
+    it('Cenário de Falha: Deve retornar 401 se o token for inválido', async () => {
+        const response = await request(app)
+            .patch(`/usuarios/00000000-0000-0000-0000-000000000000`)
+            .set('Authorization', 'Bearer token.invalido.aqui')
+            .send({ nome: "Teste" });
+
+        expect(response.status).toBe(401);
+        expect(response.body.mensagem).toBe("Token inválido ou expirado.");
+    });
+
+    it('Cenário de Sucesso: Deve passar pelo middleware com token válido', async () => {
+        const response = await request(app)
+            .patch(`/usuarios/00000000-0000-0000-0000-000000000000`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({ nome: "Teste" });
+
+        expect(response.status).toBe(404);
+    });
+});

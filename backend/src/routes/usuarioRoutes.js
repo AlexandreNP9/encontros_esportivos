@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const usuarioController = require('../controller/usuarioController');
+const autenticar = require('../middleware/autenticar');
 
 /**
  * @swagger
@@ -46,7 +47,7 @@ const usuarioController = require('../controller/usuarioController');
  *             schema:
  *               $ref: '#/components/schemas/Erro500'
  */
-router.post('/', usuarioController.criarUsuario);
+router.post('/', usuarioController.criarUsuario); 
 
 /**
  * @swagger
@@ -84,7 +85,7 @@ router.post('/', usuarioController.criarUsuario);
  *             schema:
  *               $ref: '#/components/schemas/Erro500'
  */
-router.get('/', usuarioController.listarUsuarios);
+router.get('/', usuarioController.listarUsuarios); 
 
 /**
  * @swagger
@@ -189,7 +190,7 @@ router.get('/:id', usuarioController.buscarUsuarioPorID);
  *             schema:
  *               $ref: '#/components/schemas/Erro500'
  */
-router.patch('/:id', usuarioController.atualizarUsuario);
+router.patch('/:id', autenticar, usuarioController.atualizarUsuario);         
 
 /**
  * @swagger
@@ -227,6 +228,6 @@ router.patch('/:id', usuarioController.atualizarUsuario);
  *             schema:
  *               $ref: '#/components/schemas/Erro500'
  */
-router.delete('/:id', usuarioController.deletarUsuario);
+router.delete('/:id', autenticar, usuarioController.deletarUsuario);
 
 module.exports = router;
