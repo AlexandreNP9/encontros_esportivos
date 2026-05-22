@@ -2,6 +2,7 @@
 Uma plataforma para criar e se inscrever em jogos de forma simples.
 
 ## Documentação
+Histórias de Usuário: https://www.notion.so/Hist-rias-de-Usu-rio-33e527bf0227804fbc10dd77cb72eab5?source=copy_link  
 Análise de Requisitos: https://www.notion.so/An-lise-de-Requisitos-Encontros-Esportivos-330527bf0227802facf6ef990d6c7edd
 
 ## Funcionalidades

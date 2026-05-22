@@ -1,11 +1,233 @@
 const express = require('express');
 const router = express.Router();
 const eventoController = require('../controller/eventoController');
+const autenticar = require('../middleware/autenticar');
 
-router.post('/', eventoController.criarEvento);
-router.get('/', eventoController.listarEventos);
+/**
+ * @swagger
+ * /eventos:
+ *   post:
+ *     summary: Criar um novo evento
+ *     tags: [Eventos]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/EventoInput'
+ *     responses:
+ *       201:
+ *         description: Evento criado com sucesso
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 mensagem:
+ *                   type: string
+ *                   example: Evento criado com sucesso.
+ *                 evento:
+ *                   $ref: '#/components/schemas/Evento'
+ *       400:
+ *         description: Campos obrigatórios ausentes ou inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Erro400'
+ *       500:
+ *         description: Erro interno do servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Erro500'
+ */
+router.post('/', autenticar, eventoController.criarEvento);
+
+/**
+ * @swagger
+ * /eventos:
+ *   get:
+ *     summary: Listar eventos ou filtrar por esporte/localidade
+ *     tags: [Eventos]
+ *     parameters:
+ *       - in: query
+ *         name: esporte
+ *         schema:
+ *           type: string
+ *         description: Filtrar por esporte
+ *       - in: query
+ *         name: localidade
+ *         schema:
+ *           type: string
+ *         description: Filtrar por localidade
+ *     responses:
+ *       200:
+ *         description: Lista de eventos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 eventos:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Evento'
+ *       500:
+ *         description: Erro interno do servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Erro500'
+ */
+router.get('/', eventoController.listarEventos); 
+
+/**
+ * @swagger
+ * /eventos/{id}:
+ *   get:
+ *     summary: Buscar evento por ID
+ *     tags: [Eventos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid    
+ *         description: ID do evento
+ *     responses:
+ *       200:
+ *         description: Dados do evento
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 evento:
+ *                   $ref: '#/components/schemas/Evento'
+ *       400:
+ *         description: ID inválido
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Erro400'
+ *       404:
+ *         description: Evento não encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Erro404'
+ *       500:
+ *         description: Erro interno do servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Erro500'
+ */
 router.get('/:id', eventoController.buscarEventoPorID);
-router.delete('/:id', eventoController.deletarEvento);
-router.patch('/:id', eventoController.atualizarEvento);
+
+/**
+ * @swagger
+ * /eventos/{id}:
+ *   patch:
+ *     summary: Atualizar dados do evento
+ *     tags: [Eventos]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID do evento
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/EventoInput'
+ *     responses:
+ *       200:
+ *         description: Evento atualizado com sucesso
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 mensagem:
+ *                   type: string
+ *                   example: Evento atualizado com sucesso
+ *                 evento:
+ *                   $ref: '#/components/schemas/Evento'
+ *       400:
+ *         description: ID inválido
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Erro400'
+ *       404:
+ *         description: Evento não encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Erro404'
+ *       500:
+ *         description: Erro interno do servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Erro500'
+ */
+router.patch('/:id', autenticar, eventoController.atualizarEvento);
+
+/**
+ * @swagger
+ * /eventos/{id}:
+ *   delete:
+ *     summary: Deletar evento
+ *     tags: [Eventos]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID do evento
+ *     responses:
+ *       200:
+ *         description: Evento deletado com sucesso
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 mensagem:
+ *                   type: string
+ *                   example: Evento deletado com sucesso.
+ *       400:
+ *         description: ID inválido
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Erro400'
+ *       404:
+ *         description: Evento não encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Erro404'
+ *       500:
+ *         description: Erro interno do servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Erro500'
+ */
+router.delete('/:id', autenticar, eventoController.deletarEvento);
 
 module.exports = router;

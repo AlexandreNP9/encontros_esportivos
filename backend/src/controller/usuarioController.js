@@ -1,5 +1,7 @@
 const usuarioModel = require('../models/usuarioModels');
 
+const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const criarUsuario = async(req, res) => { // função principal. O async avisa o Node que terá operações assíncronas . O req serve para tratar requisições.
     try{
         const { nome, sobrenome, email, senha } = req.body; // o corpo de requisição.
@@ -38,8 +40,8 @@ const buscarUsuarioPorID = async (req, res) => {
     try {
         const { id } = req.params;
 
-        if (!Number.isInteger(Number(id)) || Number(id) <= 0 || isNaN(Number(id))){
-            return res.status(400).json({mensagem: "ID inválido. Deve ser um número inteiro positivo."});
+        if (!uuidRegex.test(id)){
+            return res.status(400).json({mensagem: "ID inválido."});
         }
 
         const usuario = await usuarioModel.buscarPorID(id);
@@ -69,4 +71,63 @@ const listarUsuarios = async (req, res) => {
     
 }
 
-module.exports = { criarUsuario, buscarUsuarioPorID, listarUsuarios }; // exportar a função de um módulo para que outros arquivos possam usar.
+const atualizarUsuario = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const dados = req.body;
+        
+        if (!uuidRegex.test(id)){
+            return res.status(400).json({mensagem: "ID inválido."});
+        }
+
+        if (dados.email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(dados.email)) {
+                return res.status(400).json({ mensagem: "Formato de e-mail inválido." });
+            }
+        }
+        const camposPermitidos = ['nome', 'sobrenome', 'email'];
+        const temCampoValido = camposPermitidos.some(campo => campo in dados);
+        if (!temCampoValido) {
+            return res.status(400).json({mensagem: "Nenhum campo válido para atualizar."});
+        }
+
+        const usuarioAtualizado = await usuarioModel.atualizarUsuario(id, dados);
+        if (!usuarioAtualizado) {
+            return res.status(404).json({ mensagem: "Usuário não encontrado." });
+        }
+
+        return res.status(200).json({
+            mensagem: "Usuário atualizado com sucesso.",
+            usuario: usuarioAtualizado
+        });
+    } catch (error) {
+        if (error.code === '23505') {
+            return res.status(409).json({ mensagem: "E-mail já cadastrado." });
+        }
+        console.error("Erro ao atualizar usuário: ", error);
+        return res.status(500).json({ mensagem: "Erro interno do servidor." });
+    }
+}
+
+const deletarUsuario = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!uuidRegex.test(id)){
+            return res.status(400).json({mensagem: "ID inválido."});
+        }
+
+        const usuarioDeletado = await usuarioModel.deletarUsuario(id);
+        if (!usuarioDeletado) {
+            return res.status(404).json({mensagem: "Usuário não encontrado."});
+        }
+
+        return res.status(204).send();
+    } catch (error) {
+        console.error("Erro ao deletar usuário: ", error);
+        return res.status(500).json({mensagem: "Erro interno do servidor."});
+    }
+}
+
+module.exports = { criarUsuario, buscarUsuarioPorID, listarUsuarios , atualizarUsuario, deletarUsuario }; // exportar a função de um módulo para que outros arquivos possam usar.

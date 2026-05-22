@@ -49,4 +49,44 @@ const listarUsuarios = async (nome, sobrenome) => {
     return resultado.rows;
 };
 
-module.exports = { criarUsuario, buscarPorID, listarUsuarios };
+const atualizarUsuario = async (id ,dados) => {
+    const camposPermitidos = ['nome', 'sobrenome', 'email'];
+    const campos = [];
+    const valores = [];
+    let index = 1;
+
+    for (let chave of camposPermitidos) {
+        if (dados[chave] !== undefined) {
+            campos.push(`${chave} = $${index}`);
+            valores.push(dados[chave]);
+            index++;
+        }
+    }
+
+    if (campos.length === 0) return null;
+
+    const query = `
+        UPDATE usuarios
+        SET ${campos.join(', ')}
+        WHERE id = $${index} AND deletado_em IS NULL
+        RETURNING id, nome, sobrenome, email, criado_em;
+    `;
+
+    valores.push(id);
+
+    const resultado = await pool.query(query, valores);
+    return resultado.rows[0];
+}
+
+const deletarUsuario = async (id) => {
+    const query = `
+        UPDATE usuarios
+        SET deletado_em = NOW()
+        WHERE id = $1 AND deletado_em IS NULL
+        RETURNING id;
+    `;
+    const resultado = await pool.query(query, [id]);
+    return resultado.rows[0];
+}
+
+module.exports = { criarUsuario, buscarPorID, listarUsuarios, atualizarUsuario, deletarUsuario }; 

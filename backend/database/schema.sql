@@ -1,6 +1,8 @@
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
 -- Tabela de Usuários
 CREATE TABLE usuarios (
-    id SERIAL PRIMARY KEY,
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     nome VARCHAR(100) NOT NULL,
     sobrenome VARCHAR(100) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
@@ -11,21 +13,22 @@ CREATE TABLE usuarios (
 
 -- Tabela de Eventos
 CREATE TABLE eventos (
-    id SERIAL PRIMARY KEY,
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     titulo VARCHAR(100) NOT NULL,
     localidade VARCHAR(255) NOT NULL,
     esporte VARCHAR(50) NOT NULL,
     qtde_pessoas INTEGER NOT NULL,
     dat_hora TIMESTAMP NOT NULL,
-    criador_id INTEGER NOT NULL,
+    criador_id UUID NOT NULL,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        deletado_em TIMESTAMP DEFAULT NULL,
     FOREIGN KEY (criador_id) REFERENCES usuarios(id) ON DELETE CASCADE
 );
 
--- Tabela de Relacionamentos (Participantes do Evento)
+-- Tabela de Relacionamentos
 CREATE TABLE participantes_evento (
-    evento_id INTEGER NOT NULL,
-    usuario_id INTEGER NOT NULL,
+    evento_id UUID NOT NULL,
+    usuario_id UUID NOT NULL,
     inscrito_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (evento_id, usuario_id),
     FOREIGN KEY (evento_id) REFERENCES eventos(id) ON DELETE CASCADE,
