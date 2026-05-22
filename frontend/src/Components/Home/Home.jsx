@@ -2,8 +2,12 @@ import { useState } from "react";
 import "./Home.css";
 import leftImage from "../../assets/neymar.webp";
 import rightImage from "../../assets/treinador.jpg"
+import { Navigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+
 
 const Home = () => {
+  const navigate = useNavigate();
   const [hovered, setHovered] = useState(null);
   const [selected, setSelected] = useState(null);
 
@@ -60,7 +64,7 @@ const Home = () => {
           <button className="menu-close" onClick={resetSelection}>✕</button>
           <h2>Jogador</h2>
           <ul>
-            <li onClick={() => { console.log("Buscar Partida"); resetSelection(); }}>Buscar Partida</li>
+            <li onClick={() => navigate('/buscar-partida')}>Buscar Partida</li>
             <li onClick={() => { console.log("Perfil"); resetSelection(); }}>Perfil</li>
             <li onClick={() => { console.log("Histórico de Partidas"); resetSelection(); }}>Histórico de Partidas</li>
           </ul>
@@ -72,7 +76,7 @@ const Home = () => {
           <button className="menu-close" onClick={resetSelection}>✕</button>
           <h2>Moderador</h2>
           <ul>
-            <li onClick={() => { console.log("Criar Partida"); resetSelection(); }}>Criar Partida</li>
+            <li onClick={() => navigate('/criar-partida') }>Criar Partida</li>
             <li onClick={() => { console.log("Partidas Criadas"); resetSelection(); }}>Partidas Criadas</li>
             <li onClick={() => { console.log("Avaliação de Jogadores"); resetSelection(); }}>Avaliação de Jogadores</li>
           </ul>

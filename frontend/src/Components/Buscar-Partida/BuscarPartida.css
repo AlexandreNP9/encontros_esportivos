@@ -1,0 +1,105 @@
+.buscar-container {
+  width: 100vw;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f0f0f, #1a1a2e);
+  padding: 40px 20px;
+  color: #fff;
+}
+
+.buscar-header {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.buscar-header h1 {
+  font-size: 3rem;
+  font-family: 'DIN Pro Condensed', sans-serif;
+  font-style: italic;
+  margin-bottom: 8px;
+}
+
+.buscar-header p {
+  font-size: 1.3rem;
+  opacity: 0.8;
+}
+
+.partidas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 25px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.partida-card {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 30px;
+  transition: all 0.3s ease;
+}
+
+.partida-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.sport-icon {
+  font-size: 4.5rem;
+  line-height: 1;
+}
+
+.tipo-partida {
+  padding: 6px 16px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 30px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.partida-card h2 {
+  font-size: 2rem;
+  margin-bottom: 20px;
+  font-family: 'DIN Pro Condensed', sans-serif;
+}
+
+.info p {
+  margin: 12px 0;
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+
+.btn-entrar {
+  width: 100%;
+  margin-top: 25px;
+  padding: 16px;
+  background: #4ade80;
+  color: #111;
+  border: none;
+  border-radius: 12px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-entrar:hover {
+  background: #22c55e;
+  transform: scale(1.03);
+}
+
+.no-matches {
+  text-align: center;
+  font-size: 1.5rem;
+  margin-top: 100px;
+  opacity: 0.7;
+}
