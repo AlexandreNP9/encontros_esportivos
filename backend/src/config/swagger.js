@@ -11,6 +11,12 @@ const options = {
                 name: 'Equipe Encontros Esportivos',
             },
         },
+        tags: [
+            { name: 'Autenticação', description: 'Endpoints de login e logout' },
+            { name: 'Usuários', description: 'Gerenciamento de usuários' },
+            { name: 'Eventos', description: 'Gerenciamento de eventos esportivos' },
+            { name: 'Participantes', description: 'Inscrição em eventos esportivos' },
+        ],
         components: {
             securitySchemes: {
                 bearerAuth: {

@@ -138,6 +138,8 @@ router.get('/:id', usuarioController.buscarUsuarioPorID);
  *   patch:
  *     summary: Atualizar dados do usuário
  *     tags: [Usuários]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -198,6 +200,8 @@ router.patch('/:id', autenticar, usuarioController.atualizarUsuario);
  *   delete:
  *     summary: Deletar usuário (soft delete)
  *     tags: [Usuários]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
