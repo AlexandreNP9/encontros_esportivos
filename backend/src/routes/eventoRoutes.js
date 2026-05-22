@@ -9,6 +9,8 @@ const autenticar = require('../middleware/autenticar');
  *   post:
  *     summary: Criar um novo evento
  *     tags: [Eventos]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -132,6 +134,8 @@ router.get('/:id', eventoController.buscarEventoPorID);
  *   patch:
  *     summary: Atualizar dados do evento
  *     tags: [Eventos]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -185,6 +189,8 @@ router.patch('/:id', autenticar, eventoController.atualizarEvento);
  *   delete:
  *     summary: Deletar evento
  *     tags: [Eventos]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
