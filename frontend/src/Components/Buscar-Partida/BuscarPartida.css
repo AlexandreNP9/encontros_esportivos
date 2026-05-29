@@ -103,3 +103,86 @@
   margin-top: 100px;
   opacity: 0.7;
 }
+
+/* ========== FILTROS ========== */
+.buscar-filtros {
+  display: flex;
+  gap: 14px;
+  max-width: 900px;
+  margin: 0 auto 40px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filtro-field {
+  flex: 1;
+  min-width: 200px;
+}
+
+.filtro-field input {
+  width: 100%;
+  padding: 14px 20px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 40px;
+  color: #fff;
+  font-size: 1rem;
+  outline: none;
+  transition: 0.3s;
+}
+
+.filtro-field input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.filtro-field input:focus {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.btn-buscar {
+  padding: 14px 30px;
+  background: #fff;
+  color: #111;
+  border: none;
+  border-radius: 40px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.3s;
+  white-space: nowrap;
+}
+
+.btn-buscar:hover {
+  background: #e0e0e0;
+  transform: scale(1.03);
+}
+
+.btn-limpar {
+  padding: 14px 24px;
+  background: transparent;
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-radius: 40px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: 0.3s;
+  white-space: nowrap;
+}
+
+.btn-limpar:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.buscar-feedback {
+  text-align: center;
+  font-size: 1.2rem;
+  margin-top: 40px;
+  opacity: 0.8;
+}
+
+.buscar-feedback.erro {
+  color: #ff6b6b;
+  opacity: 1;
+}

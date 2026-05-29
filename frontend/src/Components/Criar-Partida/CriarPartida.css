@@ -115,3 +115,46 @@
   margin-top: 4px;
   opacity: 0.85;
 }
+
+.btn-voltar-criar {
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 40px;
+  color: #fff;
+  font-size: 0.95rem;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: 0.3s;
+  margin-bottom: 24px;
+}
+
+.btn-voltar-criar:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.criar-feedback {
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.criar-feedback.erro {
+  color: #ff6b6b;
+  background: rgba(255, 107, 107, 0.1);
+  border: 1px solid rgba(255, 107, 107, 0.3);
+}
+
+.criar-feedback.sucesso {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.1);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+}
+
+.btn.open:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
