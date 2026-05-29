@@ -65,7 +65,7 @@ const Home = () => {
           <h2>Jogador</h2>
           <ul>
             <li onClick={() => navigate('/buscar-partida')}>Buscar Partida</li>
-            <li onClick={() => { console.log("Perfil"); resetSelection(); }}>Perfil</li>
+            <li onClick={() => navigate('/perfil')}>Perfil</li>
             <li onClick={() => { console.log("Histórico de Partidas"); resetSelection(); }}>Histórico de Partidas</li>
           </ul>
         </div>
@@ -76,9 +76,9 @@ const Home = () => {
           <button className="menu-close" onClick={resetSelection}>✕</button>
           <h2>Moderador</h2>
           <ul>
-            <li onClick={() => navigate('/criar-partida') }>Criar Partida</li>
+            <li onClick={() => navigate('/criar-partida')}>Criar Partida</li>
             <li onClick={() => { console.log("Partidas Criadas"); resetSelection(); }}>Partidas Criadas</li>
-            <li onClick={() => { console.log("Avaliação de Jogadores"); resetSelection(); }}>Avaliação de Jogadores</li>
+            <li onClick={() => navigate('/buscar-usuario')}>Buscar Jogadores</li>
           </ul>
         </div>
       )}
