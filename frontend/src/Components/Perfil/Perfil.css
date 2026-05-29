@@ -1,0 +1,287 @@
+.perfil-container {
+  width: 100vw;
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  background: linear-gradient(135deg, #0f0f0f, #1a1a2e);
+  padding: 60px 20px;
+}
+
+.perfil-box {
+  width: 100%;
+  max-width: 520px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 50px 40px;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+  color: #fff;
+}
+
+/* ========== BOTÃO VOLTAR ========== */
+.perfil-btn-voltar {
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 40px;
+  color: #fff;
+  font-size: 0.95rem;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: 0.3s;
+  text-shadow: none;
+}
+
+.perfil-btn-voltar:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ========== AVATAR ========== */
+.perfil-avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.6rem;
+  font-weight: 700;
+  margin: 24px auto 16px;
+}
+
+.perfil-nome-titulo {
+  text-align: center;
+  font-size: 1.7rem;
+  margin-bottom: 30px;
+  font-family: "DIN Pro Condensed", sans-serif;
+  font-style: italic;
+  letter-spacing: 1px;
+}
+
+/* ========== INFO ROWS ========== */
+.perfil-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.perfil-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+}
+
+.perfil-label {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.perfil-valor {
+  font-size: 1rem;
+  font-weight: 400;
+  word-break: break-all;
+  text-align: right;
+}
+
+/* ========== AÇÕES ========== */
+.perfil-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.perfil-btn-editar {
+  width: 100%;
+  height: 48px;
+  background: #fff;
+  border: none;
+  border-radius: 40px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #333;
+  cursor: pointer;
+  transition: 0.3s;
+  text-shadow: none;
+}
+
+.perfil-btn-editar:hover {
+  background: #e8e8e8;
+  transform: scale(1.02);
+}
+
+.perfil-btn-sair {
+  width: 100%;
+  height: 48px;
+  background: transparent;
+  border: 2px solid rgba(255, 107, 107, 0.6);
+  border-radius: 40px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ff6b6b;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.perfil-btn-sair:hover {
+  background: rgba(255, 107, 107, 0.1);
+  border-color: #ff6b6b;
+  transform: scale(1.02);
+}
+
+/* ========== STATUS MESSAGES ========== */
+.perfil-status {
+  text-align: center;
+  font-size: 0.95rem;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+
+.perfil-status.erro {
+  color: #ff6b6b;
+  background: rgba(255, 107, 107, 0.1);
+  border: 1px solid rgba(255, 107, 107, 0.3);
+}
+
+.perfil-status.sucesso {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.1);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+}
+
+/* ========== MODAL DE EDIÇÃO ========== */
+.perfil-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.perfil-modal-overlay.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.perfil-modal-content {
+  width: 460px;
+  max-width: 95vw;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 48px 40px 40px;
+  position: relative;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+  color: #fff;
+}
+
+.perfil-modal-content h2 {
+  text-align: center;
+  font-size: 1.6rem;
+  margin-bottom: 28px;
+  font-family: "DIN Pro Condensed", sans-serif;
+  font-style: italic;
+  letter-spacing: 1px;
+}
+
+.perfil-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  background: none;
+  border: none;
+  font-size: 26px;
+  color: #fff;
+  cursor: pointer;
+  line-height: 1;
+  transition: 0.2s;
+  text-shadow: none;
+}
+
+.perfil-modal-close:hover {
+  color: #ff6b6b;
+  transform: scale(1.1);
+}
+
+/* ========== FORM DENTRO DO MODAL ========== */
+.perfil-form-group {
+  margin-bottom: 20px;
+}
+
+.perfil-form-group label {
+  display: block;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.65);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.perfil-form-group input {
+  width: 100%;
+  padding: 13px 18px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 40px;
+  color: #fff;
+  font-size: 1rem;
+  outline: none;
+  transition: 0.3s;
+}
+
+.perfil-form-group input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.perfil-form-group input:focus {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.perfil-btn-salvar {
+  width: 100%;
+  height: 48px;
+  background: #fff;
+  border: none;
+  border-radius: 40px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #333;
+  cursor: pointer;
+  transition: 0.3s;
+  margin-top: 8px;
+  text-shadow: none;
+}
+
+.perfil-btn-salvar:hover:not(:disabled) {
+  background: #e8e8e8;
+  transform: scale(1.02);
+}
+
+.perfil-btn-salvar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

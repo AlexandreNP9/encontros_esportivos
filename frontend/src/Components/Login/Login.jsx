@@ -46,12 +46,13 @@ const Login = () => {
         const sobrenomeCompleto = restoSobrenome.join(" ") || sobrenome;
 
         try {
-            await criarUsuario({
+            const data = await criarUsuario({
                 nome,
                 sobrenome: sobrenomeCompleto,
                 email,
                 senha: passwordReg
             });
+            localStorage.setItem('usuario', JSON.stringify(data.usuario));
             alert("Conta criada com sucesso! Faça login.");
             setShowRegister(false);
         } catch (err) {

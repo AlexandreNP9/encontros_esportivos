@@ -16,7 +16,7 @@ const criarUsuario = async (nome, sobrenome, email, senha) => {
 
 const buscarPorID = async (id) => {
     const query = `
-        SELECT id, nome, sobrenome, criado_em
+        SELECT id, nome, sobrenome, email, criado_em
         FROM usuarios
         WHERE id = $1 AND deletado_em IS NULL
     `;
