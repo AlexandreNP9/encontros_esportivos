@@ -4,22 +4,24 @@ import Login from "./Components/Login/Login";
 import Home from "./Components/Home/Home";
 import CriarPartida from "./Components/Criar-Partida/CriarPartida";
 import BuscarPartida from "./Components/Buscar-Partida/BuscarPartida";
+import DetalheEvento from "./Components/DetalheEvento/DetalheEvento";
+
+const ProtectedRoute = ({ children }) => {
+  const token = localStorage.getItem("token");
+  if (!token) return <Navigate to="/login" replace />;
+  return children;
+};
 
 function App() {
   return (
     <Router>
       <Routes>
-        {/* Página inicial redireciona para login */}
         <Route path="/" element={<Navigate to="/login" replace />} />
-
-        {/* Login envolto no div.App para ter o fundo */}
         <Route path="/login" element={<div className="App"><Login /></div>} />
-
-        {/* Home após o login */}
-        <Route path="/home" element={<Home />} />
-
-        <Route path="/buscar-partida" element={<BuscarPartida />} />
-        <Route path="/criar-partida" element={<CriarPartida />} />
+        <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+        <Route path="/buscar-partida" element={<ProtectedRoute><BuscarPartida /></ProtectedRoute>} />
+        <Route path="/criar-partida" element={<ProtectedRoute><CriarPartida /></ProtectedRoute>} />
+        <Route path="/eventos/:id" element={<ProtectedRoute><DetalheEvento /></ProtectedRoute>} />
       </Routes>
     </Router>
   );
