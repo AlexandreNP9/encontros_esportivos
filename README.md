@@ -58,5 +58,17 @@ DATABASE_URL=postgres://user:password@localhost:5432/db_name
 JWT_SECRET=your_secret_key
 ```
 
+#### Verificação do Banco de Dados
+```bash
+docker exec -it postgres_eventos psql -U admin -d db_eventos
+```
+
+```bash
+SELECT * FROM eventos
+```
+```bash
+SELECT * FROM usuarios
+```
+
 ## Licença
 Este projeto está sob a licença CC0-1.0.
