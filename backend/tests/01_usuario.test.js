@@ -289,20 +289,38 @@ describe('Testes da Rota DELETE /usuarios/:id', () => {
     let token;
 
     beforeAll(async () => {
-        token = await gerarTokenTeste();
+        const senhaOriginal = 'password123';
+        const emailUsuario = `delete_${Math.random()}@email.com`;
+
+        const senhaHash = await bcrypt.hash(senhaOriginal, 10);
         const resultado = await pool.query(`
             INSERT INTO usuarios (nome, sobrenome, email, senha)
             VALUES ($1, $2, $3, $4)
-            RETURNING id;
-        `, ['Delete', 'Teste', `delete_${Math.random()}@email.com`, 'hash']);
+            RETURNING id, email;
+        `, ['Delete', 'Teste', emailUsuario, senhaHash]);
 
         usuarioCriado = resultado.rows[0];
+
+        const loginResponse = await request(app)
+            .post('/auth/login')
+            .send({ email: emailUsuario, senha: senhaOriginal });
+
+        token = loginResponse.body.token;
+    });
+
+    it('Cenário de Falha: Deve retornar 403 se não for o próprio usuário', async () => {
+        const response = await request(app)
+            .delete(`/usuarios/${UUID_INEXISTENTE}`)
+            .set('Authorization', `Bearer ${token}`);
+
+        expect(response.status).toBe(403);
+        expect(response.body.mensagem).toBe("Sem permissão para deletar este usuário.");
     });
 
     it('Cenário de Sucesso: Deve marcar deletado_em e retornar 204', async () => {
         const response = await request(app)
             .delete(`/usuarios/${usuarioCriado.id}`)
-            .set('Authorization', `Bearer ${token}`); 
+            .set('Authorization', `Bearer ${token}`);
 
         expect(response.status).toBe(204);
 
@@ -316,15 +334,6 @@ describe('Testes da Rota DELETE /usuarios/:id', () => {
     it('Cenário de Falha: Deve retornar 404 se o usuário já estiver deletado', async () => {
         const response = await request(app)
             .delete(`/usuarios/${usuarioCriado.id}`)
-            .set('Authorization', `Bearer ${token}`);
-
-        expect(response.status).toBe(404);
-        expect(response.body.mensagem).toBe("Usuário não encontrado.");
-    });
-
-    it('Cenário de Falha: Deve retornar 404 se o ID não existir', async () => {
-        const response = await request(app)
-            .delete(`/usuarios/${UUID_INEXISTENTE}`)
             .set('Authorization', `Bearer ${token}`);
 
         expect(response.status).toBe(404);
@@ -347,5 +356,4 @@ describe('Testes da Rota DELETE /usuarios/:id', () => {
         const ids = response.body.usuarios.map(u => u.id);
         expect(ids).not.toContain(usuarioCriado.id);
     });
-
 });

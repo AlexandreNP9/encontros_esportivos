@@ -113,9 +113,14 @@ const atualizarUsuario = async (req, res) => {
 const deletarUsuario = async (req, res) => {
     try {
         const { id } = req.params;
+        const usuario_id = req.usuario.id;
 
         if (!uuidRegex.test(id)){
             return res.status(400).json({mensagem: "ID inválido."});
+        }
+
+        if (id !== usuario_id){
+            return res.status(403).json({ mensagem: "Sem permissão para deletar este usuário."});
         }
 
         const usuarioDeletado = await usuarioModel.deletarUsuario(id);
