@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:15
+    container_name: postgres_eventos
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/database:/docker-entrypoint-initdb.d
+    networks:
+      - encontros_network
+
+  backend:
+    build: ./backend
+    container_name: backend_encontros
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      DB_USER: ${DB_USER}
+      DB_PASS: ${DB_PASS}
+      DB_NAME: ${DB_NAME}
+      DB_NAME_TEST: ${DB_NAME_TEST}
+      DB_HOST: db
+      DB_PORT: 5432
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
+    depends_on:
+      - db
+    networks:
+      - encontros_network
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:3000
+    container_name: frontend_encontros
+    restart: always
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - encontros_network
+
+volumes:
+  pgdata:
+
+networks:
+  encontros_network:
+    driver: bridge
