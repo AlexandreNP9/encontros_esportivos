@@ -159,6 +159,6 @@ describe('Testes do Middleware de Autenticação', () => {
             .set('Authorization', `Bearer ${token}`)
             .send({ nome: "Teste" });
 
-        expect(response.status).toBe(404);
+        expect(response.status).toBe(403);
     });
 });

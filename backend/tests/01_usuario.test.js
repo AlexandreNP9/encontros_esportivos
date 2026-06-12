@@ -187,14 +187,35 @@ describe('Testes da Rota PATCH /usuarios/:id', () => {
     let token;
 
     beforeAll(async () => {
-        token = await gerarTokenTeste();
+        const senhaOriginal = 'password123';
+        const emailUsuario = `patch_${Math.random()}@email.com`;
+
+        const senhaHash = await bcrypt.hash(senhaOriginal, 10);
         const resultado = await pool.query(`
             INSERT INTO usuarios (nome, sobrenome, email, senha)
             VALUES ($1, $2, $3, $4)
             RETURNING id, nome, sobrenome, email, criado_em;
-        `, ['Patch', 'Teste', `patch_${Math.random()}@email.com`, 'hash']);
+        `, ['Patch', 'Teste', emailUsuario, senhaHash]);
 
         usuarioCriado = resultado.rows[0];
+
+        const loginResponse = await request(app)
+            .post('/auth/login')
+            .send({ email: emailUsuario, senha: senhaOriginal });
+
+        token = loginResponse.body.token;
+    });
+
+    it('Cenário de Falha: Deve retornar 403 se não for o próprio usuário', async () => {
+        const outroToken = await gerarTokenTeste();
+
+        const response = await request(app)
+            .patch(`/usuarios/${usuarioCriado.id}`)
+            .set('Authorization', `Bearer ${outroToken}`)
+            .send({ nome: "Hackeado" });
+
+        expect(response.status).toBe(403);
+        expect(response.body.mensagem).toBe("Sem permissão para atualizar este perfil.");
     });
 
     it('Cenário de Sucesso: Deve atualizar apenas o nome e retornar 200', async () => {
@@ -227,14 +248,14 @@ describe('Testes da Rota PATCH /usuarios/:id', () => {
         expect(response.body.usuario.email).toBe(novoEmail);
     });
 
-    it('Cenário de Falha: Deve retornar 404 se o usuário não existir', async () => {
+    it('Cenário de Falha: Deve retornar 403 se o usuário não existir', async () => {
         const response = await request(app)
             .patch(`/usuarios/${UUID_INEXISTENTE}`)
             .set('Authorization', `Bearer ${token}`) 
             .send({ nome: "Teste" });
 
-        expect(response.status).toBe(404);
-        expect(response.body.mensagem).toBe("Usuário não encontrado.");
+        expect(response.status).toBe(403);
+        expect(response.body.mensagem).toBe("Sem permissão para atualizar este perfil.");
     });
 
     it('Cenário de Falha: Deve retornar 400 se o ID for inválido', async () => {

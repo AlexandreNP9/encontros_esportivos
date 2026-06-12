@@ -74,10 +74,15 @@ const listarUsuarios = async (req, res) => {
 const atualizarUsuario = async (req, res) => {
     try {
         const { id } = req.params;
+        const usuario_id = req.usuario.id;
         const dados = req.body;
         
         if (!uuidRegex.test(id)){
             return res.status(400).json({mensagem: "ID inválido."});
+        }
+
+        if (id !== usuario_id) {
+            return res.status(403).json({ mensagem: "Sem permissão para atualizar este perfil." });
         }
 
         if (dados.email) {
