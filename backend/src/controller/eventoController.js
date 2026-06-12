@@ -117,9 +117,18 @@ const atualizarEvento = async (req, res) => {
     try {
         const { id } = req.params;
         const dados = req.body;
+        const usuario_id = req.usuario.id;
 
         if (!uuidRegex.test(id)) {
             return res.status(400).json({ mensagem: "ID inválido." });
+        }
+
+        const evento = await eventoModel.buscarPorID(id);
+        if(!evento){
+            return res.status(404).json({mensagem: "Evento não encontrado."});
+        }
+        if(evento.criador_id !== usuario_id){
+            return res.status(403).json({mensagem: "Apenas o criador pode atualizar o evento."});
         }
 
         const camposPermitidos = ['titulo', 'localidade', 'esporte', 'qtde_pessoas', 'dat_hora'];
