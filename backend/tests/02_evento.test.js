@@ -246,3 +246,93 @@ describe('Testes da Rota DELETE /eventos/:id', () => {
         expect(ids).not.toContain(eventoId);
     });
 });
+
+describe('Testes da Rota PATCH /eventos/:id', () => {
+    let eventoId;
+    let token;
+
+    beforeAll(async () => {
+        token = await gerarTokenTeste();
+
+        const eventoResponse = await request(app)
+            .post('/eventos')
+            .set('Authorization', `Bearer ${token}`)
+            .send({
+                titulo: 'Teste Evento PATCH',
+                localidade: 'Quadra C',
+                esporte: 'Vôlei',
+                qtde_pessoas: 10,
+                dat_hora: '2026-12-31T10:00:00'
+            });
+
+        eventoId = eventoResponse.body.evento.id;
+    });
+
+    it('Cenário de Falha: Deve retornar 403 se o usuário não for o criador', async () => {
+        const outroToken = await gerarTokenTeste();
+
+        const response = await request(app)
+            .patch(`/eventos/${eventoId}`)
+            .set('Authorization', `Bearer ${outroToken}`)
+            .send({ titulo: "Tentativa de Hack" });
+
+        expect(response.status).toBe(403);
+        expect(response.body.mensagem).toBe("Apenas o criador pode atualizar o evento.");
+    });
+
+    it('Cenário de Sucesso: Deve atualizar apenas um campo e retornar 200', async () => {
+        const response = await request(app)
+            .patch(`/eventos/${eventoId}`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({ titulo: "Evento Atualizado PATCH" });
+
+        expect(response.status).toBe(200);
+        expect(response.body).toHaveProperty('evento');
+        expect(response.body.evento.titulo).toBe("Evento Atualizado PATCH");
+
+        const resultado = await pool.query(
+            'SELECT titulo FROM eventos WHERE id = $1',
+            [eventoId]
+        );
+        expect(resultado.rows[0].titulo).toBe("Evento Atualizado PATCH");
+    });
+
+    it('Cenário de Falha: Deve retornar 401 se não estiver autenticado', async () => {
+        const response = await request(app)
+            .patch(`/eventos/${eventoId}`)
+            .send({ titulo: "Teste" });
+
+        expect(response.status).toBe(401);
+        expect(response.body.mensagem).toBe("Token de autenticação ausente.");
+    });
+
+    it('Cenário de Falha: Deve retornar 400 se nenhum campo válido for enviado', async () => {
+        const response = await request(app)
+            .patch(`/eventos/${eventoId}`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({});
+
+        expect(response.status).toBe(400);
+        expect(response.body.mensagem).toBe("Nenhum campo válido para atualizar.");
+    });
+
+    it('Cenário de Falha: Deve retornar 404 se não existir', async () => {
+        const response = await request(app)
+            .patch(`/eventos/${UUID_INEXISTENTE}`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({ titulo: "Teste" });
+
+        expect(response.status).toBe(404);
+        expect(response.body.mensagem).toBe("Evento não encontrado.");
+    });
+
+    it('Cenário de Falha: Deve retornar 400 se ID inválido', async () => {
+        const response = await request(app)
+            .patch(`/eventos/${UUID_INVALIDO}`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({ titulo: "Teste" });
+
+        expect(response.status).toBe(400);
+        expect(response.body.mensagem).toBe("ID inválido.");
+    });
+});
