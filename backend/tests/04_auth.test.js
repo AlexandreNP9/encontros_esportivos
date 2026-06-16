@@ -212,3 +212,24 @@ describe('Testes de Usuário Deletado com Token Válido', () => {
         expect(response.body.mensagem).toBe("Usuário não encontrado ou inativo.");
     });
 });
+
+describe('Testes de Rate Limiting no Login', () => {
+    it('Cenário de Falha: Deve retornar 429 após 10 tentativas malsucedidas', async () => {
+        const email = `ratelimit_${Math.random()}@email.com`;
+
+        // faz 10 tentativas com senha errada
+        for (let i = 0; i < 10; i++) {
+            await request(app)
+                .post('/auth/login')
+                .send({ email, senha: 'senhaerrada' });
+        }
+
+        // 11ª tentativa deve retornar 429
+        const response = await request(app)
+            .post('/auth/login')
+            .send({ email, senha: 'senhaerrada' });
+
+        expect(response.status).toBe(429);
+        expect(response.body.mensagem).toBe("Muitas tentativas de login. Tente novamente em 15 minutos.");
+    });
+});

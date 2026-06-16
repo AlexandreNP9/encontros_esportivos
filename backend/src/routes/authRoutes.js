@@ -1,6 +1,15 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controller/authController');
+const { rateLimit } = require('express-rate-limit');
+
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutos
+    limit: 10,                  // máximo 10 tentativas
+    message: { mensagem: "Muitas tentativas de login. Tente novamente em 15 minutos." },
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+});
 
 /**
  * @swagger
@@ -63,7 +72,7 @@ const authController = require('../controller/authController');
  *             schema:
  *               $ref: '#/components/schemas/Erro500'
  */
-router.post('/login', authController.login);
+router.post('/login', loginLimiter, authController.login);
 
 /**
  * @swagger
