@@ -56,5 +56,58 @@ const autenticar = require('../middleware/autenticar');
  *               $ref: '#/components/schemas/Erro500'
  */
 router.post('/', autenticar, participanteController.inscreverParticipante);
+router.get('/me', autenticar, participanteController.verificarInscricao);
+
+
+/**
+ * @swagger
+ * /eventos/{id}/participantes:
+ *   delete:
+ *     summary: Cancelar inscrição em evento
+ *     tags: [Participantes]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: ID do evento
+ *     responses:
+ *       204:
+ *         description: Inscrição cancelada com sucesso
+ *       400:
+ *         description: ID do evento inválido
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Erro400'
+ *       401:
+ *         description: Token ausente ou inválido
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 mensagem:
+ *                   type: string
+ *                   example: Token de autenticação ausente.
+ *       404:
+ *         description: Inscrição não encontrada
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Erro404'
+ *       500:
+ *         description: Erro interno do servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Erro500'
+*/
+router.delete('/', autenticar, participanteController.cancelarInscricao);
+
 
 module.exports = router;

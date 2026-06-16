@@ -20,4 +20,23 @@ const contarParticipantes = async (evento_id) => {
     return parseInt(resultado.rows[0].total);
 };
 
-module.exports = { inscreverParticipante, contarParticipantes };
+const cancelarInscricao = async (evento_id, usuario_id) => {
+    const query = `
+        DELETE FROM participantes_evento
+        WHERE evento_id = $1 AND usuario_id = $2
+        RETURNING evento_id, usuario_id;
+    `;
+    const resultado = await pool.query(query, [evento_id, usuario_id]);
+    return resultado.rows[0];
+};
+
+const verificarInscricao = async (evento_id, usuario_id) => {
+    const query = `
+        SELECT 1 FROM participantes_evento
+        WHERE evento_id = $1 AND usuario_id = $2;
+    `;
+    const resultado = await pool.query(query, [evento_id, usuario_id]);
+    return resultado.rows.length > 0;
+};
+
+module.exports = { inscreverParticipante, contarParticipantes, cancelarInscricao, verificarInscricao };
