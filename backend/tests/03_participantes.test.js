@@ -49,6 +49,29 @@ describe('Testes da Rota POST /eventos/:id/participantes', () => {
         `, [eventoLotadoId, criadorId]);
     });
 
+    it('Cenário de Falha: Criador não pode se inscrever no próprio evento', async () => {
+    const eventoResponse = await request(app)
+        .post('/eventos')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+            titulo: 'Evento do Criador',
+            localidade: 'Quadra Teste',
+            esporte: 'Tênis',
+            qtde_pessoas: 5,
+            dat_hora: '2026-12-31T10:00:00'
+        });
+
+    const eventoDocriadorId = eventoResponse.body.evento.id;
+
+    const response = await request(app)
+        .post(`/eventos/${eventoDocriadorId}/participantes`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({});
+
+    expect(response.status).toBe(403);
+    expect(response.body.mensagem).toBe("O criador não pode se inscrever no próprio evento.");
+});
+
     it('Cenário de Sucesso: Deve retornar 201 confirmando a inscrição', async () => {
         const response = await request(app)
             .post(`/eventos/${eventoId}/participantes`)

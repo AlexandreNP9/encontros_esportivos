@@ -88,7 +88,8 @@ const DetalheEvento = () => {
     );
   }
 
-  const ehCriador = evento.criador_id === usuario.id;
+  const ehCriador =
+    !!usuario.id && String(evento.criador_id) === String(usuario.id);
 
   return (
     <div className="detalhe-container">
@@ -122,13 +123,15 @@ const DetalheEvento = () => {
         </div>
 
         <div className="detalhe-acoes">
-          <button
-            className="btn-inscrever"
-            onClick={handleInscrever}
-            disabled={inscrevendo}
-          >
-            {inscrevendo ? "Inscrevendo..." : "Inscrever-se"}
-          </button>
+          {!ehCriador && (
+            <button
+              className="btn-inscrever"
+              onClick={handleInscrever}
+              disabled={inscrevendo}
+            >
+              {inscrevendo ? "Inscrevendo..." : "Inscrever-se"}
+            </button>
+          )}
 
           {ehCriador && (
             <button
