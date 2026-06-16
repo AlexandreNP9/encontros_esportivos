@@ -34,20 +34,28 @@ services:
       - db
     networks:
       - encontros_network
+    command: npm run dev
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
 
   frontend:
     build:
       context: ./frontend
-      args:
-        VITE_API_URL: http://localhost:3000
+      target: dev
     container_name: frontend_encontros
     restart: always
     ports:
-      - "5173:80"
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://localhost:3000
     depends_on:
       - backend
     networks:
       - encontros_network
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
 
 volumes:
   pgdata:

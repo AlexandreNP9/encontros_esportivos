@@ -18,6 +18,10 @@ const inscreverParticipante = async (req, res) => {
             return res.status(404).json({ mensagem: "Evento não encontrado." });
         }
 
+        if (evento.criador_id === usuario_id) {
+            return res.status(403).json({ mensagem: "O criador não pode se inscrever no próprio evento." });
+        }
+
         const usuario = await usuarioModel.buscarPorID(usuario_id);
         if (!usuario) {
             return res.status(404).json({ mensagem: "Usuário não encontrado." });
