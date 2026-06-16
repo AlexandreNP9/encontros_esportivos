@@ -162,3 +162,53 @@ describe('Testes do Middleware de Autenticação', () => {
         expect(response.status).toBe(403);
     });
 });
+
+describe('Testes de Usuário Deletado com Token Válido', () => {
+    let token;
+    let usuarioId;
+
+    beforeAll(async () => {
+        const senhaOriginal = 'password123';
+        const senhaHash = await bcrypt.hash(senhaOriginal, 10);
+        const email = `deletado_token_${Math.random()}@email.com`;
+
+        const resultado = await pool.query(`
+            INSERT INTO usuarios (nome, sobrenome, email, senha)
+            VALUES ($1, $2, $3, $4)
+            RETURNING id;
+        `, ['Deletado', 'Token', email, senhaHash]);
+
+        usuarioId = resultado.rows[0].id;
+
+        const loginResponse = await request(app)
+            .post('/auth/login')
+            .send({ email, senha: senhaOriginal });
+
+        token = loginResponse.body.token;
+
+        await pool.query(
+            'UPDATE usuarios SET deletado_em = NOW() WHERE id = $1',
+            [usuarioId]
+        );
+    });
+
+    it('Cenário de Falha: Token de usuário deletado deve retornar 401 em rota protegida', async () => {
+        const response = await request(app)
+            .patch(`/usuarios/${usuarioId}`) // ← usar usuarioId, não usuarioCriado
+            .set('Authorization', `Bearer ${token}`)
+            .send({ nome: "Tentativa" });
+
+        expect(response.status).toBe(401);
+        expect(response.body.mensagem).toBe("Usuário não encontrado ou inativo.");
+    });
+
+    it('Cenário de Falha: Token de usuário deletado deve retornar 401 independente do endpoint', async () => {
+        const response = await request(app)
+            .patch(`/usuarios/00000000-0000-0000-0000-000000000000`) // ← usar UUID diretamente
+            .set('Authorization', `Bearer ${token}`)
+            .send({ nome: "Tentativa" });
+
+        expect(response.status).toBe(401);
+        expect(response.body.mensagem).toBe("Usuário não encontrado ou inativo.");
+    });
+});

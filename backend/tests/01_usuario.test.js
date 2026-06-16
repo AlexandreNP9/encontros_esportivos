@@ -352,22 +352,22 @@ describe('Testes da Rota DELETE /usuarios/:id', () => {
         expect(resultado.rows[0].deletado_em).not.toBeNull();
     });
 
-    it('Cenário de Falha: Deve retornar 404 se o usuário já estiver deletado', async () => {
+    it('Cenário de Falha: Deve retornar 401 se o usuário já estiver deletado', async () => {
         const response = await request(app)
             .delete(`/usuarios/${usuarioCriado.id}`)
             .set('Authorization', `Bearer ${token}`);
 
-        expect(response.status).toBe(404);
-        expect(response.body.mensagem).toBe("Usuário não encontrado.");
+        expect(response.status).toBe(401);
+        expect(response.body.mensagem).toBe("Usuário não encontrado ou inativo.");
     });
 
-    it('Cenário de Falha: Deve retornar 400 se o ID for inválido', async () => {
+    it('Cenário de Falha: Deve retornar 401 ao usar token de usuário deletado com ID inválido', async () => {
         const response = await request(app)
-            .delete(`/usuarios/${UUID_INVALIDO}`)
+            .delete(`/usuarios/id-invalido`)
             .set('Authorization', `Bearer ${token}`);
 
-        expect(response.status).toBe(400);
-        expect(response.body.mensagem).toBe("ID inválido.");
+        expect(response.status).toBe(401);
+        expect(response.body.mensagem).toBe("Usuário não encontrado ou inativo.");
     });
 
     it('Cenário de Sucesso: Usuário deletado não deve aparecer no GET /usuarios', async () => {
