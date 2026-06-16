@@ -28,3 +28,12 @@ export const inscreverParticipante = async (eventoId) => {
     const response = await api.post(`/eventos/${eventoId}/participantes`);
     return response.data;
 };
+
+export const verificarInscricao = async (eventoId) => {
+    const response = await api.get(`/eventos/${eventoId}/participantes/me`);
+    return response.data.inscrito;
+};
+
+export const cancelarInscricao = async (eventoId) => {
+    await api.delete(`/eventos/${eventoId}/participantes`);
+};

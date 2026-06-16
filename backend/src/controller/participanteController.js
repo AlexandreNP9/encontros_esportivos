@@ -2,6 +2,23 @@ const participanteModel = require('../models/participanteModels');
 const eventoModel = require('../models/eventoModels');
 const usuarioModel = require('../models/usuarioModels');
 
+const verificarInscricao = async (req, res) => {
+    try {
+        const { id: evento_id } = req.params;
+        const usuario_id = req.usuario.id;
+
+        if (!uuidRegex.test(evento_id)) {
+            return res.status(400).json({ mensagem: "ID do evento inválido." });
+        }
+
+        const inscrito = await participanteModel.verificarInscricao(evento_id, usuario_id);
+        return res.status(200).json({ inscrito });
+    } catch (erro) {
+        console.error("Erro ao verificar inscrição:", erro);
+        return res.status(500).json({ mensagem: "Erro interno do servidor." });
+    }
+};
+
 const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const inscreverParticipante = async (req, res) => {
@@ -47,4 +64,31 @@ const inscreverParticipante = async (req, res) => {
     }
 };
 
-module.exports = { inscreverParticipante };
+const cancelarInscricao = async (req, res) => {
+    try {
+        const { id: evento_id } = req.params;
+        const usuario_id = req.usuario.id;
+
+        if (!uuidRegex.test(evento_id)) {
+            return res.status(400).json({ mensagem: "ID do evento inválido." });
+        }
+
+        const evento = await eventoModel.buscarPorID(evento_id);
+        if (!evento) {
+            return res.status(404).json({ mensagem: "Evento não encontrado." });
+        }
+
+        const inscricaoCancelada = await participanteModel.cancelarInscricao(evento_id, usuario_id);
+
+        if (!inscricaoCancelada) {
+            return res.status(404).json({ mensagem: "Inscrição não encontrada." });
+        }
+
+        return res.status(204).send();
+    } catch (erro) {
+        console.error("Erro ao cancelar inscrição:", erro);
+        return res.status(500).json({ mensagem: "Erro interno do servidor." });
+    }
+};
+
+module.exports = { inscreverParticipante, cancelarInscricao, verificarInscricao };

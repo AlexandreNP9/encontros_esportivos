@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { buscarEventoPorId, deletarEvento, inscreverParticipante } from "../../services/eventoService";
+import { buscarEventoPorId, deletarEvento, inscreverParticipante, verificarInscricao, cancelarInscricao } from "../../services/eventoService";
 import "./DetalheEvento.css";
 
 const formatarDataHora = (dat_hora) => {
@@ -22,7 +22,9 @@ const DetalheEvento = () => {
   const [erro, setErro] = useState("");
   const [mensagem, setMensagem] = useState("");
   const [inscrevendo, setInscrevendo] = useState(false);
+  const [cancelando, setCancelando] = useState(false);
   const [deletando, setDeletando] = useState(false);
+  const [inscrito, setInscrito] = useState(false);
 
   const usuario = JSON.parse(localStorage.getItem("usuario") || "{}");
 
@@ -31,6 +33,10 @@ const DetalheEvento = () => {
       try {
         const data = await buscarEventoPorId(id);
         setEvento(data.evento);
+        if (usuario.id) {
+          const jaInscrito = await verificarInscricao(id);
+          setInscrito(jaInscrito);
+        }
       } catch (err) {
         setErro(err.mensagem || "Erro ao carregar evento.");
       } finally {
@@ -47,10 +53,27 @@ const DetalheEvento = () => {
     try {
       const data = await inscreverParticipante(id);
       setMensagem(data.mensagem || "Inscrição realizada com sucesso!");
+      setInscrito(true);
     } catch (err) {
       setErro(err.mensagem || "Erro ao realizar inscrição.");
     } finally {
       setInscrevendo(false);
+    }
+  };
+
+  const handleCancelarInscricao = async () => {
+    if (!window.confirm("Tem certeza que deseja cancelar sua inscrição?")) return;
+    setCancelando(true);
+    setErro("");
+    setMensagem("");
+    try {
+      await cancelarInscricao(id);
+      setMensagem("Inscrição cancelada com sucesso.");
+      setInscrito(false);
+    } catch (err) {
+      setErro(err.mensagem || "Erro ao cancelar inscrição.");
+    } finally {
+      setCancelando(false);
     }
   };
 
@@ -123,13 +146,23 @@ const DetalheEvento = () => {
         </div>
 
         <div className="detalhe-acoes">
-          {!ehCriador && (
+          {!ehCriador && !inscrito && (
             <button
               className="btn-inscrever"
               onClick={handleInscrever}
               disabled={inscrevendo}
             >
               {inscrevendo ? "Inscrevendo..." : "Inscrever-se"}
+            </button>
+          )}
+
+          {!ehCriador && inscrito && (
+            <button
+              className="btn-cancelar-evento"
+              onClick={handleCancelarInscricao}
+              disabled={cancelando}
+            >
+              {cancelando ? "Cancelando..." : "Cancelar Inscrição"}
             </button>
           )}
 
