@@ -8,6 +8,7 @@ import DetalheEvento from "./Components/DetalheEvento/DetalheEvento";
 import Perfil from "./Components/Perfil/Perfil";
 import BuscarUsuario from "./Components/Buscar-Usuario/BuscarUsuario";
 import PartidasCriadas from "./Components/Partidas-Criadas/PartidasCriadas";
+import HistoricoPartidas from "./Components/Historico-Partidas/HistoricoPartidas";
 
 const ProtectedRoute = ({ children }) => {
   const token = localStorage.getItem("token");
@@ -28,6 +29,7 @@ function App() {
         <Route path="/perfil" element={<ProtectedRoute><Perfil /></ProtectedRoute>} />
         <Route path="/buscar-usuario" element={<ProtectedRoute><BuscarUsuario /></ProtectedRoute>} />
         <Route path="/partidas-criadas" element={<ProtectedRoute><PartidasCriadas /></ProtectedRoute>} />
+        <Route path="/historico" element={<ProtectedRoute><HistoricoPartidas /></ProtectedRoute>} />
       </Routes>
     </Router>
   );

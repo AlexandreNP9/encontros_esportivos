@@ -96,6 +96,19 @@ const listarEventos = async (req, res) => {
     }
 };
 
+const listarEventosParticipando = async (req, res) => {
+    try {
+        const usuario_id = req.usuario.id;
+
+        const eventos = await eventoModel.buscarEventosPorParticipante(usuario_id);
+
+        return res.status(200).json({ eventos });
+    } catch (erro) {
+        console.error("Erro ao listar eventos participando:", erro);
+        return res.status(500).json({ mensagem: "Erro interno do servidor." });
+    }
+};
+
 const deletarEvento = async (req, res) => {
     try {
         const { id } = req.params;
@@ -181,4 +194,4 @@ const atualizarEvento = async (req, res) => {
     }
 };
 
-module.exports = { criarEvento, buscarEventoPorID, listarEventos, deletarEvento, atualizarEvento, listarEventosCriados };
+module.exports = { criarEvento, buscarEventoPorID, listarEventos, deletarEvento, atualizarEvento, listarEventosCriados, listarEventosParticipando };

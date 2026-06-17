@@ -66,7 +66,7 @@ const Home = () => {
           <ul>
             <li onClick={() => navigate('/buscar-partida')}>Buscar Partida</li>
             <li onClick={() => navigate('/perfil')}>Perfil</li>
-            <li onClick={() => { console.log("Histórico de Partidas"); resetSelection(); }}>Histórico de Partidas</li>
+            <li onClick={() => navigate('/historico')}>Histórico de Partidas</li>
           </ul>
         </div>
       )}
