@@ -117,6 +117,37 @@ router.get('/criados', autenticar, eventoController.listarEventosCriados);
 
 /**
  * @swagger
+ * /eventos/participando:
+ *   get:
+ *     summary: Listar eventos em que o usuário autenticado está inscrito
+ *     tags: [Eventos]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Lista de eventos em que o usuário participa
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 eventos:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Evento'
+ *       401:
+ *         description: Token ausente ou inválido
+ *       500:
+ *         description: Erro interno do servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Erro500'
+ */
+router.get('/participando', autenticar, eventoController.listarEventosParticipando);
+
+/**
+ * @swagger
  * /eventos/{id}:
  *   get:
  *     summary: Buscar evento por ID

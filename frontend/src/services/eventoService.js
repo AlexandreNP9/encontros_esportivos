@@ -42,3 +42,8 @@ export const buscarEventosCriados = async () => {
     const response = await api.get('/eventos/criados');
     return response.data;
 };
+
+export const buscarEventosParticipando = async () => {
+    const response = await api.get('/eventos/participando');
+    return response.data;
+};

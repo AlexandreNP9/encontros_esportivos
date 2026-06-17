@@ -1,0 +1,172 @@
+.historico-container {
+  width: 100vw;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f0f0f, #1a1a2e);
+  padding: 40px 20px;
+  color: #fff;
+}
+
+.historico-header {
+  text-align: center;
+  margin-bottom: 50px;
+  position: relative;
+}
+
+.historico-header .btn-voltar {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.historico-header h1 {
+  font-size: 3rem;
+  font-family: 'DIN Pro Condensed', sans-serif;
+  font-style: italic;
+  margin-bottom: 8px;
+}
+
+.historico-header p {
+  font-size: 1.3rem;
+  opacity: 0.8;
+}
+
+/* ========== GRID DE CARDS ========== */
+.partidas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 25px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.partida-card {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 30px;
+  transition: all 0.3s ease;
+}
+
+.partida-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.sport-icon {
+  font-size: 4.5rem;
+  line-height: 1;
+}
+
+.card-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.tipo-partida {
+  padding: 6px 16px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 30px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* ========== STATUS BADGE ========== */
+.status-badge {
+  padding: 5px 14px;
+  border-radius: 30px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.status-badge.agendado {
+  background: rgba(74, 222, 128, 0.2);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.4);
+}
+
+.status-badge.realizado {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.partida-card h2 {
+  font-size: 2rem;
+  margin-bottom: 20px;
+  font-family: 'DIN Pro Condensed', sans-serif;
+}
+
+.info p {
+  margin: 12px 0;
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+
+.btn-entrar {
+  width: 100%;
+  margin-top: 25px;
+  padding: 16px;
+  background: #4ade80;
+  color: #111;
+  border: none;
+  border-radius: 12px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-entrar:hover {
+  background: #22c55e;
+  transform: scale(1.03);
+}
+
+/* ========== VOLTAR ========== */
+.btn-voltar {
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 40px;
+  color: #fff;
+  font-size: 0.95rem;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-voltar:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ========== FEEDBACK ========== */
+.historico-feedback {
+  text-align: center;
+  font-size: 1.2rem;
+  margin-top: 40px;
+  opacity: 0.8;
+}
+
+.historico-feedback.erro {
+  color: #ff6b6b;
+  opacity: 1;
+}
+
+.no-matches {
+  text-align: center;
+  font-size: 1.5rem;
+  margin-top: 100px;
+  opacity: 0.7;
+}

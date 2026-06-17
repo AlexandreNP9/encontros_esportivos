@@ -229,6 +229,67 @@ describe('Testes da Rota GET /eventos/criados', () => {
     });
 });
 
+describe('Testes da Rota GET /eventos/participando', () => {
+    let token;
+    let eventoId;
+
+    beforeAll(async () => {
+        token = await gerarTokenTeste();
+
+        // cria um evento com outro usuário
+        const criador = await pool.query(`
+            INSERT INTO usuarios (nome, sobrenome, email, senha)
+            VALUES ($1, $2, $3, $4)
+            RETURNING id;
+        `, ['Criador', 'Historico', `criador_historico_${Math.random()}@email.com`, 'hash']);
+
+        const eventoResponse = await pool.query(`
+            INSERT INTO eventos (titulo, localidade, esporte, qtde_pessoas, dat_hora, criador_id)
+            VALUES ($1, $2, $3, $4, NOW(), $5)
+            RETURNING id;
+        `, ['Evento Histórico', 'Quadra H', 'Handebol', 10, criador.rows[0].id]);
+
+        eventoId = eventoResponse.rows[0].id;
+
+        // inscreve o usuário do token no evento
+        await request(app)
+            .post(`/eventos/${eventoId}/participantes`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({});
+    });
+
+    it('Cenário de Sucesso: Deve retornar 200 e os eventos em que o usuário participa', async () => {
+        const response = await request(app)
+            .get('/eventos/participando')
+            .set('Authorization', `Bearer ${token}`);
+
+        expect(response.status).toBe(200);
+        expect(Array.isArray(response.body.eventos)).toBe(true);
+        expect(response.body.eventos.length).toBeGreaterThanOrEqual(1);
+
+        const ids = response.body.eventos.map(e => e.id);
+        expect(ids).toContain(eventoId);
+    });
+
+    it('Cenário de Falha: Deve retornar 401 se não estiver autenticado', async () => {
+        const response = await request(app).get('/eventos/participando');
+
+        expect(response.status).toBe(401);
+        expect(response.body.mensagem).toBe("Token de autenticação ausente.");
+    });
+
+    it('Cenário de Sucesso: Deve retornar array vazio se o usuário não tiver inscrições', async () => {
+        const outroToken = await gerarTokenTeste();
+
+        const response = await request(app)
+            .get('/eventos/participando')
+            .set('Authorization', `Bearer ${outroToken}`);
+
+        expect(response.status).toBe(200);
+        expect(response.body.eventos).toEqual([]);
+    });
+});
+
 describe('Testes da Rota DELETE /eventos/:id', () => {
     let eventoId;
     let token;
