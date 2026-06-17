@@ -70,6 +70,19 @@ const buscarEventoPorID = async (req, res) => {
     }
 };
 
+const listarEventosCriados = async (req, res) => {
+    try {
+        const criador_id = req.usuario.id;
+
+        const eventos = await eventoModel.buscarEventosPorCriador(criador_id);
+
+        return res.status(200).json({ eventos });
+    } catch (erro) {
+        console.error("Erro ao listar eventos criados:", erro);
+        return res.status(500).json({ mensagem: "Erro interno do servidor." });
+    }
+};
+
 const listarEventos = async (req, res) => {
     try {
         const { esporte, localidade } = req.query;
@@ -168,4 +181,4 @@ const atualizarEvento = async (req, res) => {
     }
 };
 
-module.exports = { criarEvento, buscarEventoPorID, listarEventos, deletarEvento, atualizarEvento };
+module.exports = { criarEvento, buscarEventoPorID, listarEventos, deletarEvento, atualizarEvento, listarEventosCriados };

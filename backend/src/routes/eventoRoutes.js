@@ -83,6 +83,38 @@ router.post('/', autenticar, eventoController.criarEvento);
  */
 router.get('/', eventoController.listarEventos); 
 
+
+/**
+ * @swagger
+ * /eventos/criados:
+ *   get:
+ *     summary: Listar eventos criados pelo usuário autenticado
+ *     tags: [Eventos]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Lista de eventos criados pelo usuário
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 eventos:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Evento'
+ *       401:
+ *         description: Token ausente ou inválido
+ *       500:
+ *         description: Erro interno do servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Erro500'
+ */
+router.get('/criados', autenticar, eventoController.listarEventosCriados);
+
 /**
  * @swagger
  * /eventos/{id}:

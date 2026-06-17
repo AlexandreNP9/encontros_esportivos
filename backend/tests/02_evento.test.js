@@ -165,6 +165,70 @@ describe('Testes da Rota GET /eventos', () => {
     });
 });
 
+describe('Testes da Rota GET /eventos/criados', () => {
+    let token;
+
+    beforeAll(async () => {
+        token = await gerarTokenTeste();
+
+        // cria dois eventos com o token do usuário
+        await request(app)
+            .post('/eventos')
+            .set('Authorization', `Bearer ${token}`)
+            .send({
+                titulo: 'Evento Criado 1',
+                localidade: 'Quadra A',
+                esporte: 'Futebol',
+                qtde_pessoas: 10,
+                dat_hora: '2026-12-31T10:00:00'
+            });
+
+        await request(app)
+            .post('/eventos')
+            .set('Authorization', `Bearer ${token}`)
+            .send({
+                titulo: 'Evento Criado 2',
+                localidade: 'Quadra B',
+                esporte: 'Vôlei',
+                qtde_pessoas: 8,
+                dat_hora: '2026-12-31T12:00:00'
+            });
+    });
+
+    it('Cenário de Sucesso: Deve retornar 200 e apenas os eventos do usuário autenticado', async () => {
+        const response = await request(app)
+            .get('/eventos/criados')
+            .set('Authorization', `Bearer ${token}`);
+
+        expect(response.status).toBe(200);
+        expect(Array.isArray(response.body.eventos)).toBe(true);
+        expect(response.body.eventos.length).toBeGreaterThanOrEqual(2);
+
+        const criadorId = response.body.eventos[0].criador_id;
+        response.body.eventos.forEach(evento => {
+            expect(evento.criador_id).toBe(criadorId);
+        });
+    });
+
+    it('Cenário de Falha: Deve retornar 401 se não estiver autenticado', async () => {
+        const response = await request(app).get('/eventos/criados');
+
+        expect(response.status).toBe(401);
+        expect(response.body.mensagem).toBe("Token de autenticação ausente.");
+    });
+
+    it('Cenário de Sucesso: Deve retornar array vazio se o usuário não tiver eventos', async () => {
+        const outroToken = await gerarTokenTeste();
+
+        const response = await request(app)
+            .get('/eventos/criados')
+            .set('Authorization', `Bearer ${outroToken}`);
+
+        expect(response.status).toBe(200);
+        expect(response.body.eventos).toEqual([]);
+    });
+});
+
 describe('Testes da Rota DELETE /eventos/:id', () => {
     let eventoId;
     let token;
