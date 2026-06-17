@@ -45,6 +45,17 @@ const listarEventos = async (esporte, localidade) => {
     return resultado.rows;
 };
 
+const buscarEventosPorCriador = async (criador_id) => {
+    const query = `
+        SELECT id, titulo, localidade, esporte, qtde_pessoas, dat_hora, criador_id, criado_em
+        FROM eventos
+        WHERE criador_id = $1 AND deletado_em IS NULL
+        ORDER BY dat_hora ASC;
+    `;
+    const resultado = await pool.query(query, [criador_id]);
+    return resultado.rows;
+};
+
 const deletarEvento = async (id) => {
     const query = `
         UPDATE eventos
@@ -85,4 +96,4 @@ const atualizarEvento = async (id, dados) => {
     return resultado.rows[0];
 };
 
-module.exports = { criarEvento, buscarPorID, listarEventos, deletarEvento, atualizarEvento };
+module.exports = { criarEvento, buscarPorID, listarEventos, atualizarEvento, deletarEvento, buscarEventosPorCriador };

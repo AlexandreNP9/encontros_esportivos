@@ -77,7 +77,7 @@ const Home = () => {
           <h2>Moderador</h2>
           <ul>
             <li onClick={() => navigate('/criar-partida')}>Criar Partida</li>
-            <li onClick={() => { console.log("Partidas Criadas"); resetSelection(); }}>Partidas Criadas</li>
+            <li onClick={() => navigate('/partidas-criadas')}>Partidas Criadas</li>
             <li onClick={() => navigate('/buscar-usuario')}>Buscar Jogadores</li>
           </ul>
         </div>

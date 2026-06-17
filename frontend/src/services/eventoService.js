@@ -37,3 +37,8 @@ export const verificarInscricao = async (eventoId) => {
 export const cancelarInscricao = async (eventoId) => {
     await api.delete(`/eventos/${eventoId}/participantes`);
 };
+
+export const buscarEventosCriados = async () => {
+    const response = await api.get('/eventos/criados');
+    return response.data;
+};
