@@ -39,4 +39,16 @@ const verificarInscricao = async (evento_id, usuario_id) => {
     return resultado.rows.length > 0;
 };
 
-module.exports = { inscreverParticipante, contarParticipantes, cancelarInscricao, verificarInscricao };
+const listarParticipantes = async (evento_id) => {
+    const query = `
+        SELECT u.id, u.nome, u.sobrenome
+        FROM usuarios u
+        JOIN participantes_evento pe ON u.id = pe.usuario_id
+        WHERE pe.evento_id = $1 AND u.deletado_em IS NULL
+        ORDER BY pe.inscrito_em ASC;
+    `;
+    const resultado = await pool.query(query, [evento_id]);
+    return resultado.rows;
+};
+
+module.exports = { inscreverParticipante, contarParticipantes, cancelarInscricao, listarParticipantes };

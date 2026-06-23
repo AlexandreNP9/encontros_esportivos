@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { buscarEventoPorId, deletarEvento, inscreverParticipante, verificarInscricao, cancelarInscricao } from "../../services/eventoService";
+import { buscarEventoPorId, deletarEvento, inscreverParticipante, cancelarInscricao, buscarParticipantes } from "../../services/eventoService";
 import "./DetalheEvento.css";
 
 const formatarDataHora = (dat_hora) => {
@@ -25,17 +25,35 @@ const DetalheEvento = () => {
   const [cancelando, setCancelando] = useState(false);
   const [deletando, setDeletando] = useState(false);
   const [inscrito, setInscrito] = useState(false);
+  const [participantes, setParticipantes] = useState([]);
+  const [vagasInfo, setVagasInfo] = useState(null);
 
+  const token = localStorage.getItem("token");
   const usuario = JSON.parse(localStorage.getItem("usuario") || "{}");
+
+  const atualizarParticipantes = async () => {
+    const data = await buscarParticipantes(id);
+    setVagasInfo({
+      total_inscritos: data.total_inscritos,
+      vagas_total: data.vagas_total,
+      vagas_disponiveis: data.vagas_disponiveis,
+    });
+    setParticipantes(data.participantes || []);
+    if (usuario.id) {
+      const jaInscrito = (data.participantes || []).some(
+        (p) => String(p.id) === String(usuario.id)
+      );
+      setInscrito(jaInscrito);
+    }
+  };
 
   useEffect(() => {
     const carregar = async () => {
       try {
         const data = await buscarEventoPorId(id);
         setEvento(data.evento);
-        if (usuario.id) {
-          const jaInscrito = await verificarInscricao(id);
-          setInscrito(jaInscrito);
+        if (token) {
+          await atualizarParticipantes();
         }
       } catch (err) {
         setErro(err.mensagem || "Erro ao carregar evento.");
@@ -53,7 +71,7 @@ const DetalheEvento = () => {
     try {
       const data = await inscreverParticipante(id);
       setMensagem(data.mensagem || "Inscrição realizada com sucesso!");
-      setInscrito(true);
+      await atualizarParticipantes();
     } catch (err) {
       setErro(err.mensagem || "Erro ao realizar inscrição.");
     } finally {
@@ -69,7 +87,7 @@ const DetalheEvento = () => {
     try {
       await cancelarInscricao(id);
       setMensagem("Inscrição cancelada com sucesso.");
-      setInscrito(false);
+      await atualizarParticipantes();
     } catch (err) {
       setErro(err.mensagem || "Erro ao cancelar inscrição.");
     } finally {
@@ -111,8 +129,12 @@ const DetalheEvento = () => {
     );
   }
 
-  const ehCriador =
-    !!usuario.id && String(evento.criador_id) === String(usuario.id);
+  const ehCriador = !!usuario.id && String(evento.criador_id) === String(usuario.id);
+  const eventoLotado = vagasInfo && vagasInfo.vagas_disponiveis === 0;
+
+  const textoVagas = token && vagasInfo
+    ? `${vagasInfo.total_inscritos}/${vagasInfo.vagas_total} vagas preenchidas (${vagasInfo.vagas_disponiveis} disponíveis)`
+    : evento.qtde_pessoas;
 
   return (
     <div className="detalhe-container">
@@ -141,41 +163,60 @@ const DetalheEvento = () => {
           </div>
           <div className="detalhe-row">
             <span className="detalhe-label">Vagas</span>
-            <span className="detalhe-valor">{evento.qtde_pessoas}</span>
+            <span className="detalhe-valor">{textoVagas}</span>
           </div>
         </div>
 
-        <div className="detalhe-acoes">
-          {!ehCriador && !inscrito && (
-            <button
-              className="btn-inscrever"
-              onClick={handleInscrever}
-              disabled={inscrevendo}
-            >
-              {inscrevendo ? "Inscrevendo..." : "Inscrever-se"}
-            </button>
-          )}
+        {token && participantes.length > 0 && (
+          <div className="detalhe-participantes">
+            <h3 className="participantes-titulo">Participantes</h3>
+            <ul className="participantes-lista">
+              {participantes.map((p) => (
+                <li key={p.id} className="participante-item">
+                  {p.nome} {p.sobrenome}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
-          {!ehCriador && inscrito && (
-            <button
-              className="btn-cancelar-evento"
-              onClick={handleCancelarInscricao}
-              disabled={cancelando}
-            >
-              {cancelando ? "Cancelando..." : "Cancelar Inscrição"}
-            </button>
-          )}
+        {token && (
+          <div className="detalhe-acoes">
+            {!ehCriador && eventoLotado && !inscrito && (
+              <p className="detalhe-feedback erro">Evento lotado</p>
+            )}
 
-          {ehCriador && (
-            <button
-              className="btn-cancelar-evento"
-              onClick={handleDeletar}
-              disabled={deletando}
-            >
-              {deletando ? "Cancelando..." : "Cancelar Evento"}
-            </button>
-          )}
-        </div>
+            {!ehCriador && !inscrito && (
+              <button
+                className="btn-inscrever"
+                onClick={handleInscrever}
+                disabled={inscrevendo || !!eventoLotado}
+              >
+                {inscrevendo ? "Inscrevendo..." : "Inscrever-se"}
+              </button>
+            )}
+
+            {!ehCriador && inscrito && (
+              <button
+                className="btn-cancelar-evento"
+                onClick={handleCancelarInscricao}
+                disabled={cancelando}
+              >
+                {cancelando ? "Cancelando..." : "Cancelar Inscrição"}
+              </button>
+            )}
+
+            {ehCriador && (
+              <button
+                className="btn-cancelar-evento"
+                onClick={handleDeletar}
+                disabled={deletando}
+              >
+                {deletando ? "Cancelando..." : "Cancelar Evento"}
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

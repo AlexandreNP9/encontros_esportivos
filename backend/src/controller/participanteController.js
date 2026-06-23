@@ -91,4 +91,33 @@ const cancelarInscricao = async (req, res) => {
     }
 };
 
-module.exports = { inscreverParticipante, cancelarInscricao, verificarInscricao };
+const listarParticipantes = async (req, res) => {
+    try {
+        const { id: evento_id } = req.params;
+
+        if (!uuidRegex.test(evento_id)) {
+            return res.status(400).json({ mensagem: "ID do evento inválido." });
+        }
+
+        const evento = await eventoModel.buscarPorID(evento_id);
+        if (!evento) {
+            return res.status(404).json({ mensagem: "Evento não encontrado." });
+        }
+
+        const participantes = await participanteModel.listarParticipantes(evento_id);
+        const total = participantes.length;
+        const vagas = evento.qtde_pessoas;
+
+        return res.status(200).json({
+            total_inscritos: total,
+            vagas_total: vagas,
+            vagas_disponiveis: vagas - total,
+            participantes
+        });
+    } catch (erro) {
+        console.error("Erro ao listar participantes:", erro);
+        return res.status(500).json({ mensagem: "Erro interno do servidor." });
+    }
+};
+
+module.exports = { inscreverParticipante, cancelarInscricao, listarParticipantes };
