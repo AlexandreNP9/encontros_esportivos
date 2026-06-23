@@ -210,3 +210,77 @@ describe('Testes da Rota DELETE /eventos/:id/participantes', () => {
         expect(response.body.mensagem).toBe("ID do evento inválido.");
     });
 });
+
+describe('Testes da Rota GET /eventos/:id/participantes', () => {
+    let eventoId;
+    let token;
+    let criadorId;
+
+    beforeAll(async () => {
+        token = await gerarTokenTeste();
+
+        const criador = await pool.query(`
+            INSERT INTO usuarios (nome, sobrenome, email, senha)
+            VALUES ($1, $2, $3, $4)
+            RETURNING id;
+        `, ['Criador', 'Lista', `criador_lista_${Math.random()}@email.com`, 'hash']);
+
+        criadorId = criador.rows[0].id;
+
+        const evento = await pool.query(`
+            INSERT INTO eventos (titulo, localidade, esporte, qtde_pessoas, dat_hora, criador_id)
+            VALUES ($1, $2, $3, $4, NOW(), $5)
+            RETURNING id;
+        `, ['Evento Lista', 'Quadra L', 'Tênis', 5, criadorId]);
+
+        eventoId = evento.rows[0].id;
+
+        // inscreve o usuário do token
+        await request(app)
+            .post(`/eventos/${eventoId}/participantes`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({});
+    });
+
+    it('Cenário de Sucesso: Deve retornar 200 com lista de participantes e vagas', async () => {
+        const response = await request(app)
+            .get(`/eventos/${eventoId}/participantes`)
+            .set('Authorization', `Bearer ${token}`);
+
+        expect(response.status).toBe(200);
+        expect(response.body).toHaveProperty('total_inscritos');
+        expect(response.body).toHaveProperty('vagas_total');
+        expect(response.body).toHaveProperty('vagas_disponiveis');
+        expect(Array.isArray(response.body.participantes)).toBe(true);
+        expect(response.body.total_inscritos).toBe(1);
+        expect(response.body.vagas_total).toBe(5);
+        expect(response.body.vagas_disponiveis).toBe(4);
+        expect(response.body.participantes[0]).not.toHaveProperty('senha');
+    });
+
+    it('Cenário de Falha: Deve retornar 401 se não estiver autenticado', async () => {
+        const response = await request(app)
+            .get(`/eventos/${eventoId}/participantes`);
+
+        expect(response.status).toBe(401);
+        expect(response.body.mensagem).toBe("Token de autenticação ausente.");
+    });
+
+    it('Cenário de Falha: Deve retornar 404 se o evento não existir', async () => {
+        const response = await request(app)
+            .get(`/eventos/00000000-0000-0000-0000-000000000000/participantes`)
+            .set('Authorization', `Bearer ${token}`);
+
+        expect(response.status).toBe(404);
+        expect(response.body.mensagem).toBe("Evento não encontrado.");
+    });
+
+    it('Cenário de Falha: Deve retornar 400 se o ID for inválido', async () => {
+        const response = await request(app)
+            .get(`/eventos/id-invalido/participantes`)
+            .set('Authorization', `Bearer ${token}`);
+
+        expect(response.status).toBe(400);
+        expect(response.body.mensagem).toBe("ID do evento inválido.");
+    });
+});

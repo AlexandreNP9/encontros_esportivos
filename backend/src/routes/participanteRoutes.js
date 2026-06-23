@@ -56,14 +56,12 @@ const autenticar = require('../middleware/autenticar');
  *               $ref: '#/components/schemas/Erro500'
  */
 router.post('/', autenticar, participanteController.inscreverParticipante);
-router.get('/me', autenticar, participanteController.verificarInscricao);
-
 
 /**
  * @swagger
  * /eventos/{id}/participantes:
- *   delete:
- *     summary: Cancelar inscrição em evento
+ *   get:
+ *     summary: Listar participantes de um evento
  *     tags: [Participantes]
  *     security:
  *       - bearerAuth: []
@@ -76,37 +74,42 @@ router.get('/me', autenticar, participanteController.verificarInscricao);
  *           format: uuid
  *         description: ID do evento
  *     responses:
- *       204:
- *         description: Inscrição cancelada com sucesso
- *       400:
- *         description: ID do evento inválido
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Erro400'
- *       401:
- *         description: Token ausente ou inválido
+ *       200:
+ *         description: Lista de participantes e informações de vagas
  *         content:
  *           application/json:
  *             schema:
  *               type: object
  *               properties:
- *                 mensagem:
- *                   type: string
- *                   example: Token de autenticação ausente.
+ *                 total_inscritos:
+ *                   type: integer
+ *                   example: 5
+ *                 vagas_total:
+ *                   type: integer
+ *                   example: 10
+ *                 vagas_disponiveis:
+ *                   type: integer
+ *                   example: 5
+ *                 participantes:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: string
+ *                       nome:
+ *                         type: string
+ *                       sobrenome:
+ *                         type: string
+ *       401:
+ *         description: Token ausente ou inválido
  *       404:
- *         description: Inscrição não encontrada
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Erro404'
+ *         description: Evento não encontrado
  *       500:
  *         description: Erro interno do servidor
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Erro500'
-*/
+ */
+router.get('/', autenticar, participanteController.listarParticipantes);
+router.post('/', autenticar, participanteController.inscreverParticipante);
 router.delete('/', autenticar, participanteController.cancelarInscricao);
 
 
