@@ -163,6 +163,110 @@
   cursor: not-allowed;
 }
 
+/* ========== PLACAR ========== */
+.placar-badge {
+  text-align: center;
+  margin: 0 0 28px;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(245, 158, 11, 0.15));
+  border: 2px solid rgba(251, 191, 36, 0.5);
+  border-radius: 40px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fbbf24;
+  letter-spacing: 2px;
+  font-family: "DIN Pro Condensed", sans-serif;
+  font-style: italic;
+}
+
+.btn-registrar-placar {
+  width: 100%;
+  padding: 16px;
+  background: rgba(251, 191, 36, 0.12);
+  color: #fbbf24;
+  border: 2px solid #fbbf24;
+  border-radius: 40px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-registrar-placar:hover {
+  background: rgba(251, 191, 36, 0.22);
+  transform: scale(1.02);
+}
+
+.placar-form {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.placar-inputs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.placar-input-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.placar-input-group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.placar-input-group input {
+  width: 80px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 700;
+  text-align: center;
+  outline: none;
+  transition: 0.2s;
+  -moz-appearance: textfield;
+}
+
+.placar-input-group input::-webkit-outer-spin-button,
+.placar-input-group input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+
+.placar-input-group input:focus {
+  border-color: #fbbf24;
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.placar-vs {
+  font-size: 2rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.4);
+  padding-top: 28px;
+}
+
+.placar-form-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 /* ========== FEEDBACK ========== */
 .detalhe-feedback {
   text-align: center;

@@ -193,6 +193,49 @@ router.get('/:id', eventoController.buscarEventoPorID);
 
 /**
  * @swagger
+ * /eventos/{id}/placar:
+ *   patch:
+ *     summary: Registrar placar do evento (apenas criador, após o evento)
+ *     tags: [Eventos]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [placar_time_a, placar_time_b]
+ *             properties:
+ *               placar_time_a:
+ *                 type: integer
+ *                 example: 3
+ *               placar_time_b:
+ *                 type: integer
+ *                 example: 1
+ *     responses:
+ *       200:
+ *         description: Placar registrado com sucesso
+ *       400:
+ *         description: Campos inválidos ou evento ainda não ocorreu
+ *       403:
+ *         description: Apenas o criador pode registrar o placar
+ *       404:
+ *         description: Evento não encontrado
+ *       500:
+ *         description: Erro interno do servidor
+ */
+router.patch('/:id/placar', autenticar, eventoController.registrarPlacar);
+
+/**
+ * @swagger
  * /eventos/{id}:
  *   patch:
  *     summary: Atualizar dados do evento

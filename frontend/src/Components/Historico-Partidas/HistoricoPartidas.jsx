@@ -71,7 +71,11 @@ const HistoricoPartidas = () => {
                     <div className="card-badges">
                       <span className="tipo-partida">{partida.esporte}</span>
                       <span className={`status-badge ${ehPassado ? "realizado" : "agendado"}`}>
-                        {ehPassado ? "Realizado" : "Agendado"}
+                        {ehPassado
+                          ? partida.placar_time_a !== null && partida.placar_time_b !== null
+                            ? `Realizado: ${partida.placar_time_a} x ${partida.placar_time_b}`
+                            : "Realizado"
+                          : "Agendado"}
                       </span>
                     </div>
                   </div>
