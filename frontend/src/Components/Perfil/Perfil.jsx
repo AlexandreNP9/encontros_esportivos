@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { buscarUsuarioPorId, atualizarUsuario } from "../../services/usuarioService";
+import BotaoHome from "../BotaoHome/BotaoHome";
 import "./Perfil.css";
 
 const Perfil = () => {
@@ -92,6 +93,7 @@ const Perfil = () => {
   if (loading) {
     return (
       <div className="perfil-container">
+        <BotaoHome />
         <p className="perfil-status">Carregando...</p>
       </div>
     );
@@ -100,6 +102,7 @@ const Perfil = () => {
   if (!usuario) {
     return (
       <div className="perfil-container">
+        <BotaoHome />
         <p className="perfil-status erro">{erro || "Perfil não encontrado."}</p>
         <div style={{ textAlign: "center", marginTop: "20px" }}>
           <button className="perfil-btn-voltar" onClick={() => navigate("/home")}>
@@ -112,6 +115,7 @@ const Perfil = () => {
 
   return (
     <div className="perfil-container">
+      <BotaoHome />
       <div className="perfil-box">
         <button className="perfil-btn-voltar" onClick={() => navigate("/home")}>
           ← Voltar
