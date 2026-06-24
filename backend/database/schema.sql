@@ -19,6 +19,8 @@ CREATE TABLE eventos (
     esporte VARCHAR(50) NOT NULL,
     qtde_pessoas INTEGER NOT NULL,
     dat_hora TIMESTAMP NOT NULL,
+    placar_time_a INTEGER DEFAULT NULL,
+    placar_time_b INTEGER DEFAULT NULL,
     criador_id UUID NOT NULL,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         deletado_em TIMESTAMP DEFAULT NULL,

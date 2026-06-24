@@ -461,3 +461,105 @@ describe('Testes da Rota PATCH /eventos/:id', () => {
         expect(response.body.mensagem).toBe("ID inválido.");
     });
 });
+
+describe('Testes da Rota PATCH /eventos/:id/placar', () => {
+    let eventoFuturoId;
+    let eventoPassadoId;
+    let token;
+
+    beforeAll(async () => {
+        token = await gerarTokenTeste();
+
+        // evento futuro
+        const futuro = await request(app)
+            .post('/eventos')
+            .set('Authorization', `Bearer ${token}`)
+            .send({
+                titulo: 'Evento Futuro Placar',
+                localidade: 'Quadra P',
+                esporte: 'Futebol',
+                qtde_pessoas: 10,
+                dat_hora: '2099-12-31T10:00:00'
+            });
+
+        eventoFuturoId = futuro.body.evento.id;
+
+        // evento passado
+        const passado = await request(app)
+            .post('/eventos')
+            .set('Authorization', `Bearer ${token}`)
+            .send({
+                titulo: 'Evento Passado Placar',
+                localidade: 'Quadra P',
+                esporte: 'Vôlei',
+                qtde_pessoas: 6,
+                dat_hora: '2020-01-01T10:00:00'
+            });
+
+        eventoPassadoId = passado.body.evento.id;
+    });
+
+    it('Cenário de Sucesso: Deve registrar placar e retornar 200', async () => {
+        const response = await request(app)
+            .patch(`/eventos/${eventoPassadoId}/placar`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({ placar_time_a: 3, placar_time_b: 1 });
+
+        expect(response.status).toBe(200);
+        expect(response.body.mensagem).toBe("Placar registrado com sucesso.");
+        expect(response.body.evento.placar_time_a).toBe(3);
+        expect(response.body.evento.placar_time_b).toBe(1);
+    });
+
+    it('Cenário de Falha: Deve retornar 400 se o evento ainda não ocorreu', async () => {
+        const response = await request(app)
+            .patch(`/eventos/${eventoFuturoId}/placar`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({ placar_time_a: 2, placar_time_b: 0 });
+
+        expect(response.status).toBe(400);
+        expect(response.body.mensagem).toBe("O placar só pode ser registrado após o evento ter ocorrido.");
+    });
+
+    it('Cenário de Falha: Deve retornar 403 se não for o criador', async () => {
+        const outroToken = await gerarTokenTeste();
+
+        const response = await request(app)
+            .patch(`/eventos/${eventoPassadoId}/placar`)
+            .set('Authorization', `Bearer ${outroToken}`)
+            .send({ placar_time_a: 1, placar_time_b: 1 });
+
+        expect(response.status).toBe(403);
+        expect(response.body.mensagem).toBe("Apenas o criador pode registrar o placar.");
+    });
+
+    it('Cenário de Falha: Deve retornar 400 se placar for negativo', async () => {
+        const response = await request(app)
+            .patch(`/eventos/${eventoPassadoId}/placar`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({ placar_time_a: -1, placar_time_b: 0 });
+
+        expect(response.status).toBe(400);
+        expect(response.body.mensagem).toBe("Placar deve ser um número inteiro não negativo.");
+    });
+
+    it('Cenário de Falha: Deve retornar 400 se campos estiverem ausentes', async () => {
+        const response = await request(app)
+            .patch(`/eventos/${eventoPassadoId}/placar`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({ placar_time_a: 2 });
+
+        expect(response.status).toBe(400);
+        expect(response.body.mensagem).toBe("Placar do time A e time B são obrigatórios.");
+    });
+
+    it('Cenário de Falha: Deve retornar 404 se evento não existir', async () => {
+        const response = await request(app)
+            .patch(`/eventos/00000000-0000-0000-0000-000000000000/placar`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({ placar_time_a: 2, placar_time_b: 1 });
+
+        expect(response.status).toBe(404);
+        expect(response.body.mensagem).toBe("Evento não encontrado.");
+    });
+});

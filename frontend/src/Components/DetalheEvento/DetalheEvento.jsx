@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { buscarEventoPorId, deletarEvento, inscreverParticipante, cancelarInscricao, buscarParticipantes } from "../../services/eventoService";
+import { buscarEventoPorId, deletarEvento, inscreverParticipante, cancelarInscricao, buscarParticipantes, registrarPlacar } from "../../services/eventoService";
 import "./DetalheEvento.css";
 
 const formatarDataHora = (dat_hora) => {
@@ -27,6 +27,10 @@ const DetalheEvento = () => {
   const [inscrito, setInscrito] = useState(false);
   const [participantes, setParticipantes] = useState([]);
   const [vagasInfo, setVagasInfo] = useState(null);
+  const [showPlacarForm, setShowPlacarForm] = useState(false);
+  const [placarA, setPlacarA] = useState("");
+  const [placarB, setPlacarB] = useState("");
+  const [registrandoPlacar, setRegistrandoPlacar] = useState(false);
 
   const token = localStorage.getItem("token");
   const usuario = JSON.parse(localStorage.getItem("usuario") || "{}");
@@ -95,6 +99,30 @@ const DetalheEvento = () => {
     }
   };
 
+  const handleRegistrarPlacar = async () => {
+    const a = parseInt(placarA, 10);
+    const b = parseInt(placarB, 10);
+    if (placarA === "" || placarB === "" || isNaN(a) || isNaN(b) || a < 0 || b < 0) {
+      setErro("Informe valores inteiros não negativos para ambos os times.");
+      return;
+    }
+    setRegistrandoPlacar(true);
+    setErro("");
+    setMensagem("");
+    try {
+      const data = await registrarPlacar(id, a, b);
+      setEvento((prev) => ({ ...prev, ...data.evento }));
+      setMensagem(data.mensagem || "Placar registrado com sucesso!");
+      setShowPlacarForm(false);
+      setPlacarA("");
+      setPlacarB("");
+    } catch (err) {
+      setErro(err.mensagem || "Erro ao registrar placar.");
+    } finally {
+      setRegistrandoPlacar(false);
+    }
+  };
+
   const handleDeletar = async () => {
     if (!window.confirm("Tem certeza que deseja cancelar este evento?")) return;
     setDeletando(true);
@@ -131,6 +159,9 @@ const DetalheEvento = () => {
 
   const ehCriador = !!usuario.id && String(evento.criador_id) === String(usuario.id);
   const eventoLotado = vagasInfo && vagasInfo.vagas_disponiveis === 0;
+  const eventoPassado = new Date(evento.dat_hora) < new Date();
+  const placarRegistrado = evento.placar_time_a !== null && evento.placar_time_b !== null;
+  const podeCriarPlacar = ehCriador && eventoPassado && !placarRegistrado;
 
   const textoVagas = token && vagasInfo
     ? `${vagasInfo.total_inscritos}/${vagasInfo.vagas_total} vagas preenchidas (${vagasInfo.vagas_disponiveis} disponíveis)`
@@ -144,6 +175,12 @@ const DetalheEvento = () => {
         </button>
 
         <h1>{evento.titulo}</h1>
+
+        {placarRegistrado && (
+          <div className="placar-badge">
+            Resultado: {evento.placar_time_a} x {evento.placar_time_b}
+          </div>
+        )}
 
         {erro && <p className="detalhe-feedback erro">{erro}</p>}
         {mensagem && <p className="detalhe-feedback sucesso">{mensagem}</p>}
@@ -204,6 +241,61 @@ const DetalheEvento = () => {
               >
                 {cancelando ? "Cancelando..." : "Cancelar Inscrição"}
               </button>
+            )}
+
+            {podeCriarPlacar && !showPlacarForm && (
+              <button
+                className="btn-registrar-placar"
+                onClick={() => setShowPlacarForm(true)}
+              >
+                Registrar Placar
+              </button>
+            )}
+
+            {podeCriarPlacar && showPlacarForm && (
+              <div className="placar-form">
+                <div className="placar-inputs">
+                  <div className="placar-input-group">
+                    <label>Time A</label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={placarA}
+                      onChange={(e) => setPlacarA(e.target.value)}
+                      placeholder="0"
+                    />
+                  </div>
+                  <span className="placar-vs">x</span>
+                  <div className="placar-input-group">
+                    <label>Time B</label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={placarB}
+                      onChange={(e) => setPlacarB(e.target.value)}
+                      placeholder="0"
+                    />
+                  </div>
+                </div>
+                <div className="placar-form-acoes">
+                  <button
+                    className="btn-inscrever"
+                    onClick={handleRegistrarPlacar}
+                    disabled={registrandoPlacar}
+                  >
+                    {registrandoPlacar ? "Salvando..." : "Confirmar"}
+                  </button>
+                  <button
+                    className="btn-cancelar-evento"
+                    onClick={() => { setShowPlacarForm(false); setErro(""); setPlacarA(""); setPlacarB(""); }}
+                    disabled={registrandoPlacar}
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
             )}
 
             {ehCriador && (

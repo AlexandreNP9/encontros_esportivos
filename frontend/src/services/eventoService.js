@@ -52,3 +52,8 @@ export const buscarEventosParticipando = async () => {
     const response = await api.get('/eventos/participando');
     return response.data;
 };
+
+export const registrarPlacar = async (eventoId, placar_time_a, placar_time_b) => {
+    const response = await api.patch(`/eventos/${eventoId}/placar`, { placar_time_a, placar_time_b });
+    return response.data;
+};

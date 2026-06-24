@@ -194,4 +194,48 @@ const atualizarEvento = async (req, res) => {
     }
 };
 
-module.exports = { criarEvento, buscarEventoPorID, listarEventos, deletarEvento, atualizarEvento, listarEventosCriados, listarEventosParticipando };
+const registrarPlacar = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { placar_time_a, placar_time_b } = req.body;
+        const usuario_id = req.usuario.id;
+
+        if (!uuidRegex.test(id)) {
+            return res.status(400).json({ mensagem: "ID inválido." });
+        }
+
+        if (placar_time_a === undefined || placar_time_b === undefined) {
+            return res.status(400).json({ mensagem: "Placar do time A e time B são obrigatórios." });
+        }
+
+        if (!Number.isInteger(Number(placar_time_a)) || Number(placar_time_a) < 0 ||
+            !Number.isInteger(Number(placar_time_b)) || Number(placar_time_b) < 0) {
+            return res.status(400).json({ mensagem: "Placar deve ser um número inteiro não negativo." });
+        }
+
+        const evento = await eventoModel.buscarPorID(id);
+        if (!evento) {
+            return res.status(404).json({ mensagem: "Evento não encontrado." });
+        }
+
+        if (evento.criador_id !== usuario_id) {
+            return res.status(403).json({ mensagem: "Apenas o criador pode registrar o placar." });
+        }
+        
+        if (new Date(evento.dat_hora) > new Date()) {
+            return res.status(400).json({ mensagem: "O placar só pode ser registrado após o evento ter ocorrido." });
+        }
+
+        const eventoAtualizado = await eventoModel.registrarPlacar(id, Number(placar_time_a), Number(placar_time_b));
+
+        return res.status(200).json({
+            mensagem: "Placar registrado com sucesso.",
+            evento: eventoAtualizado
+        });
+    } catch (erro) {
+        console.error("Erro ao registrar placar:", erro);
+        return res.status(500).json({ mensagem: "Erro interno do servidor." });
+    }
+};
+
+module.exports = { criarEvento, buscarEventoPorID, listarEventos, deletarEvento, atualizarEvento, listarEventosCriados, listarEventosParticipando, registrarPlacar };
