@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { buscarEventoPorId, deletarEvento, inscreverParticipante, cancelarInscricao, buscarParticipantes, registrarPlacar, atualizarEvento } from "../../services/eventoService";
+import BotaoHome from "../BotaoHome/BotaoHome";
 import "./DetalheEvento.css";
 
 const formatarParaInput = (dat_hora) => {
@@ -17,6 +18,7 @@ const formatarDataHora = (dat_hora) => {
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    hour12: false,
   });
 };
 
@@ -186,6 +188,7 @@ const DetalheEvento = () => {
   if (loading) {
     return (
       <div className="detalhe-container">
+        <BotaoHome />
         <p className="detalhe-feedback">Carregando...</p>
       </div>
     );
@@ -194,6 +197,7 @@ const DetalheEvento = () => {
   if (!evento) {
     return (
       <div className="detalhe-container">
+        <BotaoHome />
         <p className="detalhe-feedback erro">{erro || "Evento não encontrado."}</p>
         <div style={{ textAlign: "center", marginTop: "20px" }}>
           <button className="btn-voltar" onClick={() => navigate("/buscar-partida")}>
@@ -216,6 +220,7 @@ const DetalheEvento = () => {
 
   return (
     <div className="detalhe-container">
+      <BotaoHome />
       <div className="detalhe-box">
         <button className="btn-voltar" onClick={() => navigate("/buscar-partida")}>
           ← Voltar

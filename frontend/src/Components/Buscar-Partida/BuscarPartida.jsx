@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { buscarEventos } from "../../services/eventoService";
+import BotaoHome from "../BotaoHome/BotaoHome";
 import "./BuscarPartida.css";
 
 const getSportIcon = (esporte = "") => {
@@ -20,7 +21,7 @@ const formatarDataHora = (dat_hora) => {
   const d = new Date(dat_hora);
   return {
     data: d.toLocaleDateString("pt-BR"),
-    horario: d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+    horario: d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", hour12: false }),
   };
 };
 
@@ -65,6 +66,7 @@ const BuscarPartida = () => {
 
   return (
     <div className="buscar-container">
+      <BotaoHome />
       <div className="buscar-header">
         <h1>Buscar Partidas</h1>
         <p>Encontre eventos esportivos próximos a você</p>

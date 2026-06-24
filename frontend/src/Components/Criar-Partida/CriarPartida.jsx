@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { criarEvento } from "../../services/eventoService";
+import BotaoHome from "../BotaoHome/BotaoHome";
 import "./CriarPartida.css";
 
 const CriarPartida = () => {
@@ -15,7 +16,18 @@ const CriarPartida = () => {
   const [mensagem, setMensagem] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const today = new Date().toISOString().split("T")[0];
+  const handleDateChange = (e) => {
+    let v = e.target.value.replace(/\D/g, "");
+    if (v.length > 2) v = v.slice(0, 2) + "/" + v.slice(2);
+    if (v.length > 5) v = v.slice(0, 5) + "/" + v.slice(5);
+    setDate(v.slice(0, 10));
+  };
+
+  const handleTimeChange = (e) => {
+    let v = e.target.value.replace(/\D/g, "");
+    if (v.length > 2) v = v.slice(0, 2) + ":" + v.slice(2);
+    setTime(v.slice(0, 5));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -27,8 +39,38 @@ const CriarPartida = () => {
       return;
     }
 
+    const partesData = date.split("/");
+    if (partesData.length !== 3 || partesData[0].length !== 2 || partesData[1].length !== 2 || partesData[2].length !== 4) {
+      setErro("Data inválida. Use o formato DD/MM/AAAA.");
+      return;
+    }
+    const [dia, mes, ano] = partesData;
+    const isoDate = `${ano}-${mes}-${dia}`;
+
+    const partesTime = time.split(":");
+    if (partesTime.length !== 2 || partesTime[0].length !== 2 || partesTime[1].length !== 2) {
+      setErro("Horário inválido. Use o formato HH:MM.");
+      return;
+    }
+    const hh = Number(partesTime[0]);
+    const mm = Number(partesTime[1]);
+    if (hh < 0 || hh > 23 || mm < 0 || mm > 59) {
+      setErro("Horário inválido.");
+      return;
+    }
+
+    const dat_hora = `${isoDate}T${time}:00`;
+    if (isNaN(new Date(dat_hora).getTime())) {
+      setErro("Data inválida.");
+      return;
+    }
+    if (new Date(dat_hora) <= new Date()) {
+      setErro("A data e hora do evento devem ser no futuro.");
+      return;
+    }
+
     const usuario = JSON.parse(localStorage.getItem("usuario") || "{}");
-    const dat_hora = `${date}T${time}:00`;
+
 
     setLoading(true);
     try {
@@ -56,6 +98,7 @@ const CriarPartida = () => {
 
   return (
     <div className="create-match-container">
+      <BotaoHome />
       <div className="create-match-box">
         <button className="btn-voltar-criar" onClick={() => navigate("/home")}>
           ← Voltar
@@ -120,21 +163,24 @@ const CriarPartida = () => {
           <div className="form-group">
             <label>Data do Evento</label>
             <input
-              type="date"
+              type="text"
+              placeholder="DD/MM/AAAA"
               value={date}
-              onChange={(e) => setDate(e.target.value)}
-              min={today}
-              required
+              onChange={handleDateChange}
+              maxLength={10}
+              inputMode="numeric"
             />
           </div>
 
           <div className="form-group">
             <label>Horário</label>
             <input
-              type="time"
+              type="text"
+              placeholder="HH:MM"
               value={time}
-              onChange={(e) => setTime(e.target.value)}
-              required
+              onChange={handleTimeChange}
+              maxLength={5}
+              inputMode="numeric"
             />
           </div>
 

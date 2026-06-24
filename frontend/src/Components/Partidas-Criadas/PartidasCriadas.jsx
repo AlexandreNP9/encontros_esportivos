@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { buscarEventosCriados } from "../../services/eventoService";
+import BotaoHome from "../BotaoHome/BotaoHome";
 import "./PartidasCriadas.css";
 
 const getSportIcon = (esporte = "") => {
@@ -20,7 +21,7 @@ const formatarDataHora = (dat_hora) => {
   const d = new Date(dat_hora);
   return {
     data: d.toLocaleDateString("pt-BR"),
-    horario: d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+    horario: d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", hour12: false }),
   };
 };
 
@@ -46,6 +47,7 @@ const PartidasCriadas = () => {
 
   return (
     <div className="criadas-container">
+      <BotaoHome />
       <div className="criadas-header">
         <button className="btn-voltar" onClick={() => navigate("/home")}>
           ← Voltar
