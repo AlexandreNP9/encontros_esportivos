@@ -1,7 +1,13 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { buscarEventoPorId, deletarEvento, inscreverParticipante, cancelarInscricao, buscarParticipantes, registrarPlacar } from "../../services/eventoService";
+import { buscarEventoPorId, deletarEvento, inscreverParticipante, cancelarInscricao, buscarParticipantes, registrarPlacar, atualizarEvento } from "../../services/eventoService";
 import "./DetalheEvento.css";
+
+const formatarParaInput = (dat_hora) => {
+  const d = new Date(dat_hora);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
 
 const formatarDataHora = (dat_hora) => {
   const d = new Date(dat_hora);
@@ -31,6 +37,9 @@ const DetalheEvento = () => {
   const [placarA, setPlacarA] = useState("");
   const [placarB, setPlacarB] = useState("");
   const [registrandoPlacar, setRegistrandoPlacar] = useState(false);
+  const [showEditForm, setShowEditForm] = useState(false);
+  const [editDados, setEditDados] = useState({});
+  const [salvando, setSalvando] = useState(false);
 
   const token = localStorage.getItem("token");
   const usuario = JSON.parse(localStorage.getItem("usuario") || "{}");
@@ -120,6 +129,44 @@ const DetalheEvento = () => {
       setErro(err.mensagem || "Erro ao registrar placar.");
     } finally {
       setRegistrandoPlacar(false);
+    }
+  };
+
+  const handleAbrirEdicao = () => {
+    setEditDados({
+      titulo: evento.titulo,
+      localidade: evento.localidade,
+      esporte: evento.esporte,
+      qtde_pessoas: evento.qtde_pessoas,
+      dat_hora: formatarParaInput(evento.dat_hora),
+    });
+    setShowEditForm(true);
+    setErro("");
+    setMensagem("");
+  };
+
+  const handleSalvarEdicao = async () => {
+    const qtde = Number(editDados.qtde_pessoas);
+    if (!editDados.titulo.trim() || !editDados.localidade.trim() || !editDados.esporte.trim()) {
+      setErro("Título, localidade e esporte são obrigatórios.");
+      return;
+    }
+    if (!Number.isInteger(qtde) || qtde <= 0) {
+      setErro("Quantidade de pessoas deve ser um número inteiro positivo.");
+      return;
+    }
+    setSalvando(true);
+    setErro("");
+    setMensagem("");
+    try {
+      const data = await atualizarEvento(id, { ...editDados, qtde_pessoas: qtde });
+      setEvento((prev) => ({ ...prev, ...data.evento }));
+      setMensagem(data.mensagem || "Evento atualizado com sucesso!");
+      setShowEditForm(false);
+    } catch (err) {
+      setErro(err.mensagem || "Erro ao atualizar evento.");
+    } finally {
+      setSalvando(false);
     }
   };
 
@@ -243,7 +290,7 @@ const DetalheEvento = () => {
               </button>
             )}
 
-            {podeCriarPlacar && !showPlacarForm && (
+            {podeCriarPlacar && !showPlacarForm && !showEditForm && (
               <button
                 className="btn-registrar-placar"
                 onClick={() => setShowPlacarForm(true)}
@@ -298,7 +345,82 @@ const DetalheEvento = () => {
               </div>
             )}
 
-            {ehCriador && (
+            {ehCriador && !showEditForm && !showPlacarForm && (
+              <button
+                className="btn-editar-evento"
+                onClick={handleAbrirEdicao}
+              >
+                Editar Evento
+              </button>
+            )}
+
+            {ehCriador && showEditForm && (
+              <div className="edit-form">
+                <p className="edit-form-titulo">Editar Evento</p>
+
+                <div className="edit-campo">
+                  <label>Título</label>
+                  <input
+                    type="text"
+                    value={editDados.titulo || ""}
+                    onChange={(e) => setEditDados((p) => ({ ...p, titulo: e.target.value }))}
+                  />
+                </div>
+                <div className="edit-campo">
+                  <label>Esporte</label>
+                  <input
+                    type="text"
+                    value={editDados.esporte || ""}
+                    onChange={(e) => setEditDados((p) => ({ ...p, esporte: e.target.value }))}
+                  />
+                </div>
+                <div className="edit-campo">
+                  <label>Localidade</label>
+                  <input
+                    type="text"
+                    value={editDados.localidade || ""}
+                    onChange={(e) => setEditDados((p) => ({ ...p, localidade: e.target.value }))}
+                  />
+                </div>
+                <div className="edit-campo">
+                  <label>Vagas</label>
+                  <input
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={editDados.qtde_pessoas || ""}
+                    onChange={(e) => setEditDados((p) => ({ ...p, qtde_pessoas: e.target.value }))}
+                  />
+                </div>
+                <div className="edit-campo">
+                  <label>Data e Hora</label>
+                  <input
+                    type="datetime-local"
+                    value={editDados.dat_hora || ""}
+                    onChange={(e) => setEditDados((p) => ({ ...p, dat_hora: e.target.value }))}
+                  />
+                </div>
+
+                <div className="edit-form-acoes">
+                  <button
+                    className="btn-inscrever"
+                    onClick={handleSalvarEdicao}
+                    disabled={salvando}
+                  >
+                    {salvando ? "Salvando..." : "Salvar"}
+                  </button>
+                  <button
+                    className="btn-cancelar-evento"
+                    onClick={() => { setShowEditForm(false); setErro(""); }}
+                    disabled={salvando}
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {ehCriador && !showEditForm && (
               <button
                 className="btn-cancelar-evento"
                 onClick={handleDeletar}
