@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { criarEvento } from "../../services/eventoService";
-import BotaoHome from "../BotaoHome/BotaoHome";
+import Header from "../Header/Header";
 import "./CriarPartida.css";
 
 const CriarPartida = () => {
@@ -98,7 +98,7 @@ const CriarPartida = () => {
 
   return (
     <div className="create-match-container">
-      <BotaoHome />
+      <Header />
       <div className="create-match-box">
         <button className="btn-voltar-criar" onClick={() => navigate("/home")}>
           ← Voltar
