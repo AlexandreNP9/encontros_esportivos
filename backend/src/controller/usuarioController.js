@@ -91,7 +91,7 @@ const atualizarUsuario = async (req, res) => {
                 return res.status(400).json({ mensagem: "Formato de e-mail inválido." });
             }
         }
-        const camposPermitidos = ['nome', 'sobrenome', 'email'];
+        const camposPermitidos = ['nome', 'sobrenome', 'email', 'foto_perfil'];
         const temCampoValido = camposPermitidos.some(campo => campo in dados);
         if (!temCampoValido) {
             return res.status(400).json({mensagem: "Nenhum campo válido para atualizar."});

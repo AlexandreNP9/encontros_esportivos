@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon index.js",
+    "migrate": "node database/migrate.js",
     "test": "NODE_ENV=test jest --runInBand"
   },
   "repository": {

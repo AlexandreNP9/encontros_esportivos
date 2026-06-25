@@ -76,6 +76,7 @@ const Home = () => {
   const closeSearch = () => {
     setShowSearch(false);
     setQuery("");
+    setEventos([]);
   };
 
   useEffect(() => {
@@ -140,6 +141,27 @@ const Home = () => {
                     ? `${evento.vagasInfo.total_inscritos}/${evento.vagasInfo.vagas_total} vagas preenchidas (${evento.vagasInfo.vagas_disponiveis} disponíveis)`
                     : `${evento.qtde_pessoas} vagas no total`}
                 </p>
+                {evento.vagasInfo?.participantes?.length > 0 && (
+                  <div className="search-event-participantes">
+                    {evento.vagasInfo.participantes.slice(0, 5).map((p) => (
+                      <div
+                        key={p.id}
+                        className="search-part-avatar"
+                        title={`${p.nome} ${p.sobrenome}`}
+                      >
+                        {p.foto_perfil
+                          ? <img src={p.foto_perfil} alt={p.nome} className="search-part-avatar-img" />
+                          : <span>{(p.nome || "?")[0].toUpperCase()}</span>
+                        }
+                      </div>
+                    ))}
+                    {evento.vagasInfo.participantes.length > 5 && (
+                      <div className="search-part-avatar search-part-mais">
+                        +{evento.vagasInfo.participantes.length - 5}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           ))}

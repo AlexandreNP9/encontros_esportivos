@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { buscarEventosParticipando } from "../../services/eventoService";
+import { buscarEventosParticipando, buscarParticipantes } from "../../services/eventoService";
 import Header from "../Header/Header";
 import "./HistoricoPartidas.css";
 
@@ -35,7 +35,15 @@ const HistoricoPartidas = () => {
     const carregar = async () => {
       try {
         const data = await buscarEventosParticipando();
-        setPartidas(data.eventos || []);
+        const lista = data.eventos || [];
+
+        const vagasResults = await Promise.all(
+          lista.map((e) => buscarParticipantes(e.id).catch(() => null))
+        );
+
+        setPartidas(
+          lista.map((e, i) => ({ ...e, vagasInfo: vagasResults[i] || null }))
+        );
       } catch (err) {
         setErro(err.mensagem || "Erro ao carregar seu histórico.");
       } finally {
@@ -66,6 +74,8 @@ const HistoricoPartidas = () => {
             {partidas.map((partida) => {
               const { data, horario } = formatarDataHora(partida.dat_hora);
               const ehPassado = new Date(partida.dat_hora) < new Date();
+              const vagasInfo = partida.vagasInfo;
+              const participantes = vagasInfo?.participantes || [];
               return (
                 <div key={partida.id} className="partida-card">
                   <div className="card-header">
@@ -88,8 +98,30 @@ const HistoricoPartidas = () => {
                     <p><strong>Data:</strong> {data}</p>
                     <p><strong>Horário:</strong> {horario}</p>
                     <p><strong>Local:</strong> {partida.localidade}</p>
-                    <p><strong>Vagas:</strong> {partida.qtde_pessoas}</p>
+                    <p><strong>Vagas:</strong>{" "}
+                      {vagasInfo
+                        ? `${vagasInfo.total_inscritos}/${vagasInfo.vagas_total} (${vagasInfo.vagas_disponiveis} disponíveis)`
+                        : partida.qtde_pessoas}
+                    </p>
                   </div>
+
+                  {participantes.length > 0 && (
+                    <div className="card-participantes">
+                      {participantes.slice(0, 6).map((p) => (
+                        <div key={p.id} className="card-part-avatar" title={`${p.nome} ${p.sobrenome}`}>
+                          {p.foto_perfil
+                            ? <img src={p.foto_perfil} alt={p.nome} className="card-part-avatar-img" />
+                            : <span>{(p.nome || "?")[0].toUpperCase()}</span>
+                          }
+                        </div>
+                      ))}
+                      {participantes.length > 6 && (
+                        <div className="card-part-avatar card-part-mais">
+                          +{participantes.length - 6}
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   <button
                     className="btn-entrar"

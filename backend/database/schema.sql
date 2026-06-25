@@ -7,6 +7,7 @@ CREATE TABLE usuarios (
     sobrenome VARCHAR(100) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     senha VARCHAR(255) NOT NULL,
+    foto_perfil TEXT DEFAULT NULL,
     deletado_em TIMESTAMP DEFAULT NULL,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

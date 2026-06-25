@@ -5,9 +5,9 @@ const bcrypt = require('bcrypt');
 const criarUsuario = async (nome, sobrenome, email, senha) => {
     const senhaHash = await bcrypt.hash(senha, 10);
     const query = `
-        INSERT INTO usuarios (nome, sobrenome, email, senha) 
-        VALUES ($1, $2, $3, $4) 
-        RETURNING id, nome, sobrenome, email, criado_em;
+        INSERT INTO usuarios (nome, sobrenome, email, senha)
+        VALUES ($1, $2, $3, $4)
+        RETURNING id, nome, sobrenome, email, foto_perfil, criado_em;
     `;
     const valores = [nome, sobrenome, email, senhaHash];
     const resultado = await pool.query(query, valores);
@@ -16,7 +16,7 @@ const criarUsuario = async (nome, sobrenome, email, senha) => {
 
 const buscarPorID = async (id) => {
     const query = `
-        SELECT id, nome, sobrenome, email, criado_em
+        SELECT id, nome, sobrenome, email, foto_perfil, criado_em
         FROM usuarios
         WHERE id = $1 AND deletado_em IS NULL
     `;
@@ -28,7 +28,7 @@ const buscarPorID = async (id) => {
 const listarUsuarios = async (nome, sobrenome) => {
     const valores = [];
     let query = `
-        SELECT id, nome, sobrenome, email, criado_em 
+        SELECT id, nome, sobrenome, email, foto_perfil, criado_em
         FROM usuarios
         WHERE deletado_em IS NULL
     `;
@@ -50,7 +50,7 @@ const listarUsuarios = async (nome, sobrenome) => {
 };
 
 const atualizarUsuario = async (id ,dados) => {
-    const camposPermitidos = ['nome', 'sobrenome', 'email'];
+    const camposPermitidos = ['nome', 'sobrenome', 'email', 'foto_perfil'];
     const campos = [];
     const valores = [];
     let index = 1;
@@ -69,7 +69,7 @@ const atualizarUsuario = async (id ,dados) => {
         UPDATE usuarios
         SET ${campos.join(', ')}
         WHERE id = $${index} AND deletado_em IS NULL
-        RETURNING id, nome, sobrenome, email, criado_em;
+        RETURNING id, nome, sobrenome, email, foto_perfil, criado_em;
     `;
 
     valores.push(id);
