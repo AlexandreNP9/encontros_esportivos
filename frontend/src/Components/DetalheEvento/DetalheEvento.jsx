@@ -221,7 +221,6 @@ const DetalheEvento = () => {
   return (
     <div className="detalhe-container">
       <Header />
-      <BotaoHome />
       <div className="detalhe-box">
         <button className="btn-voltar" onClick={() => navigate("/buscar-partida")}>
           ← Voltar

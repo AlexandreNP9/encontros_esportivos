@@ -110,7 +110,6 @@ const Perfil = () => {
   return (
     <div className="perfil-container">
       <Header />
-      <BotaoHome />
       <div className="perfil-box">
         <button className="perfil-btn-voltar" onClick={() => navigate("/home")}>
           ← Voltar
