@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { buscarUsuarioPorId, atualizarUsuario } from "../../services/usuarioService";
-import BotaoHome from "../BotaoHome/BotaoHome";
+import Header from "../Header/Header";
 import "./Perfil.css";
 
 const Perfil = () => {
@@ -79,12 +79,6 @@ const Perfil = () => {
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("usuario");
-    navigate("/login");
-  };
-
   const formatarData = (criado_em) => {
     if (!criado_em) return "—";
     return new Date(criado_em).toLocaleDateString("pt-BR");
@@ -93,7 +87,7 @@ const Perfil = () => {
   if (loading) {
     return (
       <div className="perfil-container">
-        <BotaoHome />
+        <Header />
         <p className="perfil-status">Carregando...</p>
       </div>
     );
@@ -102,7 +96,7 @@ const Perfil = () => {
   if (!usuario) {
     return (
       <div className="perfil-container">
-        <BotaoHome />
+        <Header />
         <p className="perfil-status erro">{erro || "Perfil não encontrado."}</p>
         <div style={{ textAlign: "center", marginTop: "20px" }}>
           <button className="perfil-btn-voltar" onClick={() => navigate("/home")}>
@@ -115,6 +109,7 @@ const Perfil = () => {
 
   return (
     <div className="perfil-container">
+      <Header />
       <BotaoHome />
       <div className="perfil-box">
         <button className="perfil-btn-voltar" onClick={() => navigate("/home")}>
@@ -153,9 +148,6 @@ const Perfil = () => {
         <div className="perfil-acoes">
           <button className="perfil-btn-editar" onClick={abrirEditar}>
             Editar Perfil
-          </button>
-          <button className="perfil-btn-sair" onClick={handleLogout}>
-            Sair
           </button>
         </div>
       </div>

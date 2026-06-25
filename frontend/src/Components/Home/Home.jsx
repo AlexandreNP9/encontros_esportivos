@@ -4,6 +4,7 @@ import leftImage from "../../assets/neymar.webp";
 import rightImage from "../../assets/treinador.jpg"
 import { Navigate } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
+import Header from "../Header/Header";
 
 
 const Home = () => {
@@ -23,7 +24,9 @@ const Home = () => {
 
 
   return (
-    <div className={`split-screen 
+    <>
+    <Header />
+    <div className={`split-screen
   ${hovered === "left" ? "left-hovered" : ""} 
   ${hovered === "right" ? "right-hovered" : ""}
   ${selected === "left" ? "left-selected" : ""}
@@ -89,6 +92,7 @@ const Home = () => {
         <div className="bar-right">CRIAR EVENTO</div>
       </div> */}
     </div>
+    </>
   );
 };
 

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { buscarEventosCriados } from "../../services/eventoService";
-import BotaoHome from "../BotaoHome/BotaoHome";
+import Header from "../Header/Header";
 import "./PartidasCriadas.css";
 
 const getSportIcon = (esporte = "") => {
@@ -47,7 +47,7 @@ const PartidasCriadas = () => {
 
   return (
     <div className="criadas-container">
-      <BotaoHome />
+      <Header />
       <div className="criadas-header">
         <button className="btn-voltar" onClick={() => navigate("/home")}>
           ← Voltar

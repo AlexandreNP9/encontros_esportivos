@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { buscarUsuarios } from "../../services/usuarioService";
-import BotaoHome from "../BotaoHome/BotaoHome";
+import Header from "../Header/Header";
 import "./BuscarUsuario.css";
 
 const BuscarUsuario = () => {
@@ -49,7 +49,7 @@ const BuscarUsuario = () => {
 
   return (
     <div className="buscar-usuario-container">
-      <BotaoHome />
+      <Header />
       <div className="buscar-usuario-header">
         <button className="bu-btn-voltar" onClick={() => navigate("/home")}>
           ← Voltar

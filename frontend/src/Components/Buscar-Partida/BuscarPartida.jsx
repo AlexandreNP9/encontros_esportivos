@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { buscarEventos } from "../../services/eventoService";
-import BotaoHome from "../BotaoHome/BotaoHome";
+import Header from "../Header/Header";
 import "./BuscarPartida.css";
 
 const getSportIcon = (esporte = "") => {
@@ -66,7 +66,7 @@ const BuscarPartida = () => {
 
   return (
     <div className="buscar-container">
-      <BotaoHome />
+      <Header />
       <div className="buscar-header">
         <h1>Buscar Partidas</h1>
         <p>Encontre eventos esportivos próximos a você</p>
