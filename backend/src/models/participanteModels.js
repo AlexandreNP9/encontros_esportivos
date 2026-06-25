@@ -41,7 +41,7 @@ const verificarInscricao = async (evento_id, usuario_id) => {
 
 const listarParticipantes = async (evento_id) => {
     const query = `
-        SELECT u.id, u.nome, u.sobrenome
+        SELECT u.id, u.nome, u.sobrenome, u.foto_perfil
         FROM usuarios u
         JOIN participantes_evento pe ON u.id = pe.usuario_id
         WHERE pe.evento_id = $1 AND u.deletado_em IS NULL

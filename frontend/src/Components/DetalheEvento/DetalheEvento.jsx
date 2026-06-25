@@ -262,7 +262,13 @@ const DetalheEvento = () => {
             <ul className="participantes-lista">
               {participantes.map((p) => (
                 <li key={p.id} className="participante-item">
-                  {p.nome} {p.sobrenome}
+                  <div className="participante-avatar">
+                    {p.foto_perfil
+                      ? <img src={p.foto_perfil} alt={p.nome} className="participante-avatar-img" />
+                      : <span>{(p.nome || "?")[0].toUpperCase()}</span>
+                    }
+                  </div>
+                  <span>{p.nome} {p.sobrenome}</span>
                 </li>
               ))}
             </ul>

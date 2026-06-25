@@ -6,10 +6,14 @@ const usuarioRoutes = require('./src/routes/usuarioRoutes');
 const eventoRoutes = require('./src/routes/eventoRoutes');
 const participanteRoutes = require('./src/routes/participanteRoutes');
 const authRoutes = require('./src/routes/authRoutes');
+const pool = require('./src/config/db');
 
 const app = express();
 
-app.use(express.json({ type: ['application/json', 'application/*+json'] }));
+pool.query('ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS foto_perfil TEXT DEFAULT NULL;')
+  .catch(err => console.error('Erro na migração foto_perfil:', err));
+
+app.use(express.json({ type: ['application/json', 'application/*+json'], limit: '10mb' }));
 app.use(cors());
 
 // Swagger UI

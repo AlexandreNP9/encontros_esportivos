@@ -91,7 +91,12 @@ const BuscarUsuario = () => {
             <div className="bu-grid">
               {usuarios.map((u) => (
                 <div key={u.id} className="bu-card">
-                  <div className="bu-avatar">{getIniciais(u.nome, u.sobrenome)}</div>
+                  <div className="bu-avatar">
+                    {u.foto_perfil
+                      ? <img src={u.foto_perfil} alt={u.nome} className="bu-avatar-img" />
+                      : getIniciais(u.nome, u.sobrenome)
+                    }
+                  </div>
                   <div className="bu-dados">
                     <p className="bu-nome">
                       {u.nome} {u.sobrenome}
