@@ -51,4 +51,14 @@ const listarParticipantes = async (evento_id) => {
     return resultado.rows;
 };
 
-module.exports = { inscreverParticipante, contarParticipantes, cancelarInscricao, listarParticipantes };
+const adicionarParticipante = async (evento_id, usuario_id) => {
+    const query = `
+        INSERT INTO participantes_evento (evento_id, usuario_id)
+        VALUES ($1, $2)
+        RETURNING evento_id, usuario_id, inscrito_em;
+    `;
+    const resultado = await pool.query(query, [evento_id, usuario_id]);
+    return resultado.rows[0];
+};
+
+module.exports = { inscreverParticipante, contarParticipantes, cancelarInscricao, listarParticipantes, adicionarParticipante };

@@ -73,8 +73,9 @@ const BuscarPartida = () => {
   };
 
   return (
+    <><Header />
     <div className="buscar-container">
-      <Header />
+      
       <div className="buscar-header">
         <h1>Buscar Partidas</h1>
         <p>Encontre eventos esportivos próximos a você</p>
@@ -167,6 +168,7 @@ const BuscarPartida = () => {
         </>
       )}
     </div>
+    </>
   );
 };
 

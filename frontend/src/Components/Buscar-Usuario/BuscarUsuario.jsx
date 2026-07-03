@@ -48,8 +48,9 @@ const BuscarUsuario = () => {
   };
 
   return (
+    <>
+    <Header/>
     <div className="buscar-usuario-container">
-      <Header />
       <div className="buscar-usuario-header">
         <button className="bu-btn-voltar" onClick={() => navigate("/home")}>
           ← Voltar
@@ -112,6 +113,7 @@ const BuscarUsuario = () => {
         </>
       )}
     </div>
+    </>
   );
 };
 

@@ -120,4 +120,47 @@ const listarParticipantes = async (req, res) => {
     }
 };
 
-module.exports = { inscreverParticipante, cancelarInscricao, listarParticipantes };
+const adicionarParticipante = async (req, res) => {
+    try {
+        const { id: evento_id } = req.params;
+        const { usuario_id } = req.body;
+        const criador_id = req.usuario.id;
+
+        if (!uuidRegex.test(evento_id) || !uuidRegex.test(usuario_id)) {
+            return res.status(400).json({ mensagem: "IDs inválidos." });
+        }
+
+        // Verifica se o evento existe e se quem está chamando é o criador
+        const evento = await eventoModel.buscarPorID(evento_id);
+        if (!evento) {
+            return res.status(404).json({ mensagem: "Evento não encontrado." });
+        }
+
+        if (evento.criador_id !== criador_id) {
+            return res.status(403).json({ mensagem: "Apenas o criador pode adicionar participantes." });
+        }
+
+        // Verifica se o evento está cheio
+        const totalParticipantes = await participanteModel.contarParticipantes(evento_id);
+        if (totalParticipantes >= evento.qtde_pessoas) {
+            return res.status(409).json({ mensagem: "Evento já está com o número máximo de participantes." });
+        }
+
+        // Insere o novo participante
+        const inscricao = await participanteModel.adicionarParticipante(evento_id, usuario_id);
+
+        return res.status(201).json({
+            mensagem: "Participante adicionado com sucesso.",
+            inscricao
+        });
+
+    } catch (erro) {
+        if (erro.code === '23505') {
+            return res.status(409).json({ mensagem: "Usuário já está inscrito neste evento." });
+        }
+        console.error("Erro ao adicionar participante:", erro);
+        return res.status(500).json({ mensagem: "Erro interno do servidor." });
+    }
+};
+
+module.exports = { inscreverParticipante, cancelarInscricao, listarParticipantes, adicionarParticipante };

@@ -196,8 +196,8 @@ const DetalheEvento = () => {
 
   if (!evento) {
     return (
+      <><Header/>
       <div className="detalhe-container">
-        <Header />
         <p className="detalhe-feedback erro">{erro || "Evento não encontrado."}</p>
         <div style={{ textAlign: "center", marginTop: "20px" }}>
           <button className="btn-voltar" onClick={() => navigate("/buscar-partida")}>
@@ -205,6 +205,7 @@ const DetalheEvento = () => {
           </button>
         </div>
       </div>
+      </>
     );
   }
 

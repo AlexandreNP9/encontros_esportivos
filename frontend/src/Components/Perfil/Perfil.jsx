@@ -166,8 +166,9 @@ const Perfil = () => {
   }
 
   return (
+    <>
+    <Header />
     <div className="perfil-container">
-      <Header />
       <div className="perfil-box">
         <button className="perfil-btn-voltar" onClick={() => navigate("/home")}>
           ← Voltar
@@ -285,6 +286,7 @@ const Perfil = () => {
         </div>
       )}
     </div>
+    </>
   );
 };
 

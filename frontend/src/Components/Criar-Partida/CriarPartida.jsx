@@ -97,8 +97,9 @@ const CriarPartida = () => {
   };
 
   return (
+    <>
+    <Header/>
     <div className="create-match-container">
-      <Header />
       <div className="create-match-box">
         <button className="btn-voltar-criar" onClick={() => navigate("/home")}>
           ← Voltar
@@ -193,6 +194,7 @@ const CriarPartida = () => {
         </form>
       </div>
     </div>
+    </>
   );
 };
 

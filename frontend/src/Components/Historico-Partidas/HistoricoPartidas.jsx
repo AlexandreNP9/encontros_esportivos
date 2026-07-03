@@ -54,8 +54,9 @@ const HistoricoPartidas = () => {
   }, []);
 
   return (
+    <>
+    <Header/>
     <div className="historico-container">
-      <Header />
       <div className="historico-header">
         <button className="btn-voltar" onClick={() => navigate("/home")}>
           ← Voltar
@@ -140,6 +141,7 @@ const HistoricoPartidas = () => {
         </>
       )}
     </div>
+    </>
   );
 };
 
